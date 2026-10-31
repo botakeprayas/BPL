@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title | default("BPL Cricket") }}{% endblock %} | BPL Cricket</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  {% set nav_items = [
+    ("Home", "/"),
+    ("Live", None),
+    ("Matches", None),
+    ("Teams", None),
+    ("Players", None),
+    ("Points Table", None),
+  ] %}
+  <header class="bg-emerald-700 text-white shadow">
+    <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3" aria-label="Main">
+      <a href="/" class="text-lg font-bold tracking-tight">🏏 BPL Cricket</a>
+      <button id="nav-toggle" type="button" class="rounded p-2 md:hidden"
+              aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle menu">☰</button>
+      <ul id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:gap-4 md:pt-0">
+        {% for label, href in nav_items %}
+          <li>
+            {% if href %}
+              <a href="{{ href }}" class="block rounded px-3 py-2 hover:bg-emerald-600">{{ label }}</a>
+            {% else %}
+              <span class="block cursor-not-allowed rounded px-3 py-2 text-emerald-200" title="Coming in a later phase">{{ label }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    const toggle = document.getElementById("nav-toggle");
+    const menu = document.getElementById("nav-menu");
+    toggle.addEventListener("click", () => {
+      const nowHidden = menu.classList.toggle("hidden");
+      toggle.setAttribute("aria-expanded", String(!nowHidden));
+    });
+  </script>
+</body>
+</html>
