@@ -1,2 +1,36 @@
-/* Project-wide small tweaks. Tailwind (CDN) handles the rest. */
+/* Styles for the admin pages (players/teams/seasons).
+   Every rule is scoped under `main` so it wins over Tailwind's reset
+   (which is injected after this file) without touching the navbar. */
 html { -webkit-text-size-adjust: 100%; }
+
+main h1 { font-size: 22px; font-weight: 700; margin: 0 0 14px; }
+main h2 { font-size: 17px; font-weight: 600; margin: 22px 0 8px; }
+main .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px #0001; }
+main table { border-collapse: collapse; width: 100%; }
+main th { text-align: left; font-size: 12px; color: #51655a; padding: 6px 8px; }
+main td { padding: 8px; border-top: 1px solid #e1e8e3; font-size: 14px; vertical-align: middle; }
+
+main .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+main .ok { background: #dff3e6; color: #0b3d2e; }
+main .err { background: #fbe3e1; color: #8a1c14; }
+main .warn { background: #fff1d0; color: #6b4700; }
+
+main label { display: block; font-size: 13px; color: #51655a; margin-bottom: 10px; }
+main input, main select { display: block; width: 100%; min-height: 40px; border: 1px solid #c0cfc6; border-radius: 8px; padding: 6px 10px; font-size: 14px; background: #fff; color: #10261c; }
+main input[type=color] { padding: 2px; width: 80px; }
+main input[type=checkbox] { display: inline-block; width: auto; min-height: 0; }
+
+main button, main .btn { display: inline-block; background: #0b5d3b; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor: pointer; text-decoration: none; }
+main .btn.sec, main button.sec { background: #e7ede9; color: #10261c; }
+main .btn.danger, main button.danger { background: #b3261e; }
+
+main .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+main .row > * { flex: 1; min-width: 130px; }
+main .row > .fit { flex: 0 0 auto; }
+main form.inline:not(.row) { display: inline; }
+
+main .muted { color: #51655a; }
+main .dim { opacity: .55; }
+main .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: middle; }
+main .thumb { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #e7ede9; }
+main .tag { display: inline-block; background: #e7ede9; border-radius: 6px; padding: 2px 7px; font-size: 12px; }

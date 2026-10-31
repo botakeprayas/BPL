@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Teams{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>Teams</h1><div class="fit"><a class="btn" href="/teams/new">Add team</a></div></div>
+<div class="card"><table>
+<tr><th></th><th>Name</th><th>Short</th><th>Color</th><th>Status</th><th></th></tr>
+{% for t in teams %}
+<tr class="{{ '' if t.is_active else 'dim' }}">
+<td>{% if t.logo_path %}<img class="thumb" src="/static/{{ t.logo_path }}" alt="">{% else %}<span class="thumb" style="display:inline-block"></span>{% endif %}</td>
+<td><b>{{ t.name }}</b></td><td>{{ t.short_name }}</td><td><span class="swatch" style="background:{{ t.color }}"></span> {{ t.color }}</td>
+<td>{{ 'Active' if t.is_active else 'Inactive' }}</td>
+<td><a class="btn sec" href="/teams/{{ t.id }}/edit">Edit</a>
+<form class="inline" method="post" action="/teams/{{ t.id }}/toggle"><button class="sec">{{ 'Deactivate' if t.is_active else 'Activate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No teams yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

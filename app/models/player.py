@@ -29,3 +29,17 @@ class Player(TimestampMixin, Base):
     role: Mapped[str | None] = mapped_column(String(20))
     photo_path: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    # Python-only helpers (not columns, so no migration needed).
+    @property
+    def full_name(self) -> str:
+        return f"{self.first_name} {self.last_name or ''}".strip()
+
+    @property
+    def age(self) -> int | None:
+        if self.date_of_birth:
+            today, dob = date.today(), self.date_of_birth
+            return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+        if self.age_note and self.age_note.isdigit():
+            return int(self.age_note)
+        return None

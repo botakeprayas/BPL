@@ -10,8 +10,9 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # Windows: copy .env.example .env
 ```
+`.env` has `ADMIN_PIN` and `SECRET_KEY`. The defaults only work while `ENVIRONMENT=dev`.
 
-## Database
+## Database (tables are created ONLY by Alembic, never by the app)
 ```bash
 alembic revision --autogenerate -m "initial schema"   # only once; commit the generated file
 alembic upgrade head
@@ -19,6 +20,6 @@ alembic upgrade head
 
 ## Run / test
 ```bash
-uvicorn app.main:app --reload    # http://127.0.0.1:8000  and  /health
+uvicorn app.main:app --reload    # http://127.0.0.1:8000   (Admin login -> Players / Teams / Seasons)
 pytest
 ```

@@ -9,34 +9,47 @@
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
+  {% set is_admin = request.session.get("admin") %}
+  {# (label, link, admin_only). link None = coming in a later phase #}
   {% set nav_items = [
-    ("Home", "/"),
-    ("Live", None),
-    ("Matches", None),
-    ("Teams", None),
-    ("Players", None),
-    ("Points Table", None),
+    ("Home", "/", false),
+    ("Players", "/players", true),
+    ("Teams", "/teams", true),
+    ("Seasons", "/seasons", true),
+    ("Live", None, false),
+    ("Matches", None, false),
+    ("Points Table", None, false),
   ] %}
   <header class="bg-emerald-700 text-white shadow">
     <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3" aria-label="Main">
       <a href="/" class="text-lg font-bold tracking-tight">🏏 BPL Cricket</a>
       <button id="nav-toggle" type="button" class="rounded p-2 md:hidden"
               aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle menu">☰</button>
-      <ul id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:gap-4 md:pt-0">
-        {% for label, href in nav_items %}
-          <li>
-            {% if href %}
-              <a href="{{ href }}" class="block rounded px-3 py-2 hover:bg-emerald-600">{{ label }}</a>
-            {% else %}
-              <span class="block cursor-not-allowed rounded px-3 py-2 text-emerald-200" title="Coming in a later phase">{{ label }}</span>
-            {% endif %}
-          </li>
+      <ul id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:items-center md:gap-4 md:pt-0">
+        {% for label, href, admin_only in nav_items %}
+          {% if href and (is_admin or not admin_only) %}
+            <li><a href="{{ href }}" class="block rounded px-3 py-2 hover:bg-emerald-600">{{ label }}</a></li>
+          {% elif not href %}
+            <li><span class="block cursor-not-allowed rounded px-3 py-2 text-emerald-200" title="Coming in a later phase">{{ label }}</span></li>
+          {% endif %}
         {% endfor %}
+        {% if is_admin %}
+          <li>
+            <form method="post" action="/logout">
+              <button type="submit" class="block w-full rounded px-3 py-2 text-left hover:bg-emerald-600">Logout</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="/login" class="block rounded px-3 py-2 hover:bg-emerald-600">Admin login</a></li>
+        {% endif %}
       </ul>
     </nav>
   </header>
 
   <main class="mx-auto max-w-6xl px-4 py-6">
+    {# NOTE: not named `f` - top-level names in this file shadow variables passed to child templates #}
+    {% set flash_msg = get_flash(request) %}
+    {% if flash_msg %}<div class="flash {{ flash_msg.kind }}">{{ flash_msg.msg }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card">
+{% if duplicates %}
+<div class="flash warn"><b>Possible duplicate:</b> {% for d in duplicates %}<a href="/players/{{ d.id }}">{{ d.full_name }} (#{{ d.id }})</a>{% if not loop.last %}, {% endif %}{% endfor %}.
+If this is a different person, tick the box below and save again.</div>
+{% elif error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data">
+<div class="row"><label>First name<input name="first_name" value="{{ v.first_name }}" required></label>
+<label>Last name<input name="last_name" value="{{ v.last_name }}"></label></div>
+<div class="row"><label>Date of birth<input type="date" name="date_of_birth" value="{{ v.date_of_birth }}"></label>
+<label>Age (only if DOB unknown)<input name="age" value="{{ v.age }}" inputmode="numeric" maxlength="2"></label>
+<label>Phone<input name="phone" value="{{ v.phone }}" inputmode="tel"></label></div>
+<div class="row">
+<label>Role<select name="role"><option value="">-</option>{% for value, label in roles.items() %}<option value="{{ value }}" {{ 'selected' if v.role == value }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Batting style<select name="batting_style"><option value="">-</option>{% for value, label in bat_styles.items() %}<option value="{{ value }}" {{ 'selected' if v.batting_style == value }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Bowling style<select name="bowling_style"><option value="">-</option>{% for value, label in bowl_styles.items() %}<option value="{{ value }}" {{ 'selected' if v.bowling_style == value }}>{{ label }}</option>{% endfor %}</select></label></div>
+<label>Photo (PNG/JPG/WEBP, max 2 MB){% if v.photo_path %} <img class="thumb" src="/static/{{ v.photo_path }}" alt="">{% endif %}
+<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
+{% if duplicates %}<label><input type="checkbox" name="confirm_duplicate" value="1"> Yes, this is a different player with the same name</label>{% endif %}
+<button>Save</button> <a class="btn sec" href="/players">Cancel</a></form></div>
+{% endblock %}

@@ -1,9 +1,15 @@
 from datetime import date
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Index, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+
+if TYPE_CHECKING:
+    from app.models.player import Player
+    from app.models.season import Season
+    from app.models.team import Team
 
 
 class TeamMembership(Base):
@@ -38,3 +44,8 @@ class TeamMembership(Base):
     is_vice_captain: Mapped[bool] = mapped_column(Boolean, default=False)
     joined_on: Mapped[date] = mapped_column(Date)
     left_on: Mapped[date | None] = mapped_column(Date)
+
+    # Read-only convenience links (no schema change).
+    player: Mapped["Player"] = relationship()
+    team: Mapped["Team"] = relationship()
+    season: Mapped["Season"] = relationship()

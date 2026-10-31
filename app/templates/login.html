@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card" style="max-width:360px;margin:60px auto">
+<h1>Admin login</h1>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form method="post" action="/login"><label>PIN<input type="password" name="pin" autofocus required inputmode="numeric"></label>
+<button>Login</button></form></div>
+{% endblock %}

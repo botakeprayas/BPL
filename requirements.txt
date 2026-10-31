@@ -5,7 +5,9 @@ SQLAlchemy==2.0.36
 alembic==1.14.0
 pydantic==2.10.3
 pydantic-settings==2.6.1
-Jinja2==3.1.4
+Jinja2==3.1.5
+python-multipart==0.0.20   # form + file uploads
+itsdangerous==2.2.0        # signed session cookie (login)
 
 # Dev / test
 pytest==8.3.4

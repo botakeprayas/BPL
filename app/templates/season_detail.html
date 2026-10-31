@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}{{ season.name }}{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>{{ season.name }} <span class="tag">{{ season.status }}</span></h1>
+<div class="fit"><a class="btn sec" href="/seasons">Back</a></div></div>
+
+<h2>Assign player to a team</h2>
+<form class="card row" method="post" action="/seasons/{{ season.id }}/assign">
+<label>Player<select name="player_id" required>{% for p in unassigned %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+<label>Team<select name="team_id" required>{% for t in teams %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></label>
+<label>Jersey<input name="jersey_no" inputmode="numeric" maxlength="3"></label>
+<label>Joined on<input type="date" name="joined_on"></label>
+<div class="fit" style="margin-bottom:10px"><button>Assign</button></div></form>
+
+{% for tname, members in active|groupby("team.name") %}
+<h2>{{ tname }}</h2>
+<div class="card"><table>
+<tr><th>Player</th><th>Jersey / role</th><th>Transfer to another team</th></tr>
+{% for m in members %}
+<tr><td><a href="/players/{{ m.player.id }}"><b>{{ m.player.full_name }}</b></a>
+{% if m.is_captain %}<span class="tag">C</span>{% endif %}{% if m.is_vice_captain %}<span class="tag">VC</span>{% endif %}</td>
+<td><form class="inline row" method="post" action="/seasons/memberships/{{ m.id }}/roles" style="flex-wrap:nowrap">
+<input name="jersey_no" value="{{ m.jersey_no if m.jersey_no is not none else '' }}" style="width:70px;min-width:0" placeholder="No." inputmode="numeric" aria-label="Jersey number">
+<select name="role" style="width:130px;min-width:0" aria-label="Role"><option value="none">Player</option>
+<option value="captain" {{ 'selected' if m.is_captain }}>Captain</option><option value="vice" {{ 'selected' if m.is_vice_captain }}>Vice-captain</option></select>
+<button class="sec fit">Save</button></form></td>
+<td><form class="inline row" method="post" action="/seasons/{{ season.id }}/transfer" style="flex-wrap:nowrap">
+<input type="hidden" name="player_id" value="{{ m.player.id }}">
+<select name="to_team_id" style="min-width:0" aria-label="New team">{% for t in teams if t.id != m.team_id %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select>
+<input name="jersey_no" style="width:70px;min-width:0" placeholder="No." inputmode="numeric" aria-label="New jersey number">
+<input type="date" name="on_date" style="min-width:0" aria-label="Transfer date">
+<button class="fit">Transfer</button></form></td></tr>
+{% endfor %}</table></div>
+{% else %}<p class="muted">No players assigned in this season yet.</p>{% endfor %}
+
+{% if past %}
+<h2>Past memberships (kept for history)</h2>
+<div class="card"><table><tr><th>Player</th><th>Team</th><th>Joined</th><th>Left</th></tr>
+{% for m in past %}<tr><td>{{ m.player.full_name }}</td><td>{{ m.team.name }}</td><td>{{ m.joined_on }}</td><td>{{ m.left_on }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

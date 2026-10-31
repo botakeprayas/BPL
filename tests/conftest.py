@@ -1,7 +1,9 @@
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.db import make_engine
+from app.db import get_db, make_engine
+from app.main import app
 from app.models import Base
 
 
@@ -18,3 +20,11 @@ def engine(tmp_path):
 def session(engine):
     with Session(engine) as s:
         yield s
+
+
+@pytest.fixture()
+def client(session):
+    """Web client whose requests use the test session (so tests can inspect the DB afterwards)."""
+    app.dependency_overrides[get_db] = lambda: session
+    yield TestClient(app, follow_redirects=False)
+    app.dependency_overrides.clear()

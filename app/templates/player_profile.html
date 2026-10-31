@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ p.full_name }}{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>{{ p.full_name }} {% if not p.is_active %}<span class="tag">Inactive</span>{% endif %}</h1>
+<div class="fit"><a class="btn" href="/players/{{ p.id }}/edit">Edit player</a></div></div>
+<div class="card row">
+{% if p.photo_path %}<div class="fit"><img src="/static/{{ p.photo_path }}" alt="" style="width:90px;height:90px;border-radius:12px;object-fit:cover"></div>{% endif %}
+<div><div class="muted">Age</div><b>{{ p.age or '-' }}</b></div>
+<div><div class="muted">DOB</div><b>{{ p.date_of_birth or '-' }}</b></div>
+<div><div class="muted">Phone</div><b>{{ p.phone or '-' }}</b></div>
+<div><div class="muted">Role</div><b>{{ p.role | role_label }}</b></div>
+<div><div class="muted">Batting</div><b>{{ p.batting_style | batting_label }}</b></div>
+<div><div class="muted">Bowling</div><b>{{ p.bowling_style | bowling_label }}</b></div></div>
+<h2>Team history</h2>
+<div class="card"><table>
+<tr><th>Season</th><th>Team</th><th>Jersey</th><th>Role</th><th>Joined</th><th>Left</th></tr>
+{% for m in history %}
+<tr><td>{{ m.season.name }}</td><td><b>{{ m.team.name }}</b></td><td>{{ m.jersey_no if m.jersey_no is not none else '-' }}</td>
+<td>{% if m.is_captain %}Captain{% elif m.is_vice_captain %}Vice-captain{% else %}-{% endif %}</td>
+<td>{{ m.joined_on }}</td><td>{{ m.left_on or 'Current' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No team history yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

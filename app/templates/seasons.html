@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Seasons{% endblock %}
+{% block content %}
+<h1>Seasons</h1>
+<form class="card row" method="post" action="/seasons">
+<label>Name<input name="name" placeholder="BPL Season 5" required></label>
+<label>Year<input name="year" inputmode="numeric" maxlength="4" required></label>
+<label>Start<input type="date" name="start_date"></label><label>End<input type="date" name="end_date"></label>
+<label>Status<select name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<div class="fit" style="margin-bottom:10px"><button>Create season</button></div></form>
+<div class="card"><table>
+<tr><th>Name</th><th>Year</th><th>Dates</th><th>Status</th><th></th></tr>
+{% for s in seasons %}
+<tr><td><b>{{ s.name }}</b></td><td>{{ s.year }}</td><td>{{ s.start_date or '-' }} to {{ s.end_date or '-' }}</td>
+<td><form class="inline" method="post" action="/seasons/{{ s.id }}/status"><select name="status" style="width:auto;display:inline-block" onchange="this.form.submit()">
+{% for st in statuses %}<option {{ 'selected' if s.status == st }}>{{ st }}</option>{% endfor %}</select></form></td>
+<td><a class="btn" href="/seasons/{{ s.id }}">Squads</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No seasons yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

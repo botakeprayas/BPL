@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card">
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data">
+<div class="row"><label>Team name<input name="name" value="{{ v.name }}" required maxlength="100"></label>
+<label>Short name<input name="short_name" value="{{ v.short_name }}" maxlength="10"></label>
+<label class="fit">Color<input type="color" name="color" value="{{ v.color }}"></label></div>
+<label>Logo (PNG/JPG/WEBP, max 2 MB){% if v.logo_path %} <img class="thumb" src="/static/{{ v.logo_path }}" alt="">{% endif %}
+<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+<button>Save</button> <a class="btn sec" href="/teams">Cancel</a></form></div>
+{% endblock %}
