@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Historical matches{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>Historical matches</h1><div class="fit"><a class="btn" href="/import">Import data</a></div></div>
+<p class="muted small">Old matches imported with final scores only (no ball-by-ball data).</p>
+<form class="card row" method="get" action="/history">
+<label>Season<select name="season_id" onchange="this.form.submit()"><option value="">All</option>
+{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if selected == s.id }}>{{ s.name }}</option>{% endfor %}</select></label>
+</form>
+<div class="card scroll"><table>
+<tr><th>Date</th><th>Season</th><th>Stage</th><th>Match</th><th>Result</th><th>Venue</th></tr>
+{% for m in matches %}
+{% set a = teams[m.team_a_id] %}{% set b = teams[m.team_b_id] %}
+<tr><td>{{ m.match_date }}</td><td>{{ season_names[m.season_id] }}</td><td>{{ m.stage or '-' }}</td>
+<td><b>{{ a.name }}</b> {{ m.team_a_runs if m.team_a_runs is not none else '-' }}/{{ m.team_a_wickets if m.team_a_wickets is not none else '-' }} ({{ m.team_a_balls | overs }})
+ v <b>{{ b.name }}</b> {{ m.team_b_runs if m.team_b_runs is not none else '-' }}/{{ m.team_b_wickets if m.team_b_wickets is not none else '-' }} ({{ m.team_b_balls | overs }})</td>
+<td>{% if m.winner_id %}{{ teams[m.winner_id].name }} won{% if m.margin_text %} ({{ m.margin_text }}){% endif %}{% elif m.result_type %}{{ m.result_type | replace('_', ' ') }}{% else %}-{% endif %}</td>
+<td class="small">{{ m.venue or '-' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No historical matches yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

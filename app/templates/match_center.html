@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}{{ header.title }}{% endblock %}
+{% block content %}
+<div id="mc" class="mc" data-match="{{ m.id }}" data-tab="{{ tab }}" data-version="{{ version }}">
+  <div class="card mc-head">
+    <div class="row" style="align-items:center">
+      <div><div class="mc-title">{{ header.title }}</div>
+        <div class="muted small">{{ m.stage }}{% if header.venue %} &middot; {{ header.venue }}{% endif %}{% if header.when %} &middot; {{ header.when | dt }}{% endif %}</div></div>
+      <div class="fit">{% set badge = m.status | match_badge %}<span class="badge b-{{ badge[1] }}">{{ badge[0] }}</span>
+        <span id="mc-conn" class="dot connecting" title="Connecting..."></span></div>
+    </div>
+    {% for l in header.lines %}<div class="mc-l"><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} <span class="muted">({{ l.overs }} ov)</span></div>{% endfor %}
+    {% if header.result %}<div class="mc-result">{{ header.result }}</div>{% elif header.chase %}<div class="muted">{{ header.chase }}</div>{% endif %}
+    <div class="mc-share">
+      <button type="button" class="sec" id="mc-share" data-url="{{ share_url }}" data-title="{{ header.title }}">Share</button>
+      <input id="mc-link" readonly value="{{ share_url }}" onclick="this.select()" aria-label="Match link">
+      {% if qr_ok %}<img class="qr" src="/m/{{ m.id }}/qr.svg" alt="QR code for this match" width="96" height="96">{% endif %}
+    </div>
+  </div>
+
+  <nav class="mc-tabs" aria-label="Match Center">
+    {% for t in tabs %}<a href="?tab={{ t }}#{{ t }}" data-tab="{{ t }}" class="{{ 'on' if t == tab }}">{{ t | capitalize }}</a>{% endfor %}
+  </nav>
+  <div id="mc-panel">{% include tab_template %}</div>
+  <p class="muted small" id="mc-note"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/js/matchcenter.js"></script>
+{% endblock %}

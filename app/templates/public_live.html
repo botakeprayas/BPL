@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Live{% endblock %}
+{% block content %}
+<h1>BPL Live</h1>
+<div id="live-list" hx-get="/live/list" hx-trigger="every 10s" hx-swap="innerHTML">{% include "_live_list.html" %}</div>
+{% endblock %}

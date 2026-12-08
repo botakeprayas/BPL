@@ -10,14 +10,18 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   {% set is_admin = request.session.get("admin") %}
+  {% set is_scorer = request.session.get("role") == "scorer" %}
   {# (label, link, admin_only). link None = coming in a later phase #}
   {% set nav_items = [
     ("Home", "/", false),
     ("Players", "/players", true),
     ("Teams", "/teams", true),
     ("Seasons", "/seasons", true),
-    ("Live", None, false),
-    ("Matches", None, false),
+    ("History", "/history", true),
+    ("Import", "/import", true),
+    ("Rule sets", "/rulesets", true),
+    ("Matches", "/matches", true),
+    ("Live", "/live", false),
     ("Points Table", None, false),
   ] %}
   <header class="bg-emerald-700 text-white shadow">
@@ -25,7 +29,7 @@
       <a href="/" class="text-lg font-bold tracking-tight">🏏 BPL Cricket</a>
       <button id="nav-toggle" type="button" class="rounded p-2 md:hidden"
               aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle menu">☰</button>
-      <ul id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:items-center md:gap-4 md:pt-0">
+      <ul id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-2 md:pt-0">
         {% for label, href, admin_only in nav_items %}
           {% if href and (is_admin or not admin_only) %}
             <li><a href="{{ href }}" class="block rounded px-3 py-2 hover:bg-emerald-600">{{ label }}</a></li>
@@ -33,7 +37,8 @@
             <li><span class="block cursor-not-allowed rounded px-3 py-2 text-emerald-200" title="Coming in a later phase">{{ label }}</span></li>
           {% endif %}
         {% endfor %}
-        {% if is_admin %}
+        {% if is_admin or is_scorer %}<li><a href="/score" class="block rounded px-3 py-2 hover:bg-emerald-600">Score</a></li>{% endif %}
+        {% if is_admin or is_scorer %}
           <li>
             <form method="post" action="/logout">
               <button type="submit" class="block w-full rounded px-3 py-2 text-left hover:bg-emerald-600">Logout</button>

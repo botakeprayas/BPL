@@ -42,7 +42,7 @@ def _choice(value, allowed: dict, label: str):
     return v
 
 
-def _clean(data: dict) -> dict:
+def clean_player(data: dict) -> dict:
     today = date.today()
     d = {"first_name": norm(data.get("first_name")), "last_name": norm(data.get("last_name"))}
     if not d["first_name"]:
@@ -81,7 +81,7 @@ def find_duplicate_players(db, first_name, last_name, exclude_id=None):
 
 
 def create_player(db, data: dict, photo_path=None, force=False, user="admin"):
-    clean = _clean(data)
+    clean = clean_player(data)
     if not force:
         dups = find_duplicate_players(db, clean["first_name"], clean["last_name"])
         if dups:
@@ -98,7 +98,7 @@ def update_player(db, player_id, data: dict, photo_path=None, force=False, user=
     p = db.get(Player, player_id)
     if not p:
         raise ValidationError("Player not found.")
-    clean = _clean(data)
+    clean = clean_player(data)
     renamed = (clean["first_name"].lower(), clean["last_name"].lower()) != (
         p.first_name.lower(),
         (p.last_name or "").lower(),

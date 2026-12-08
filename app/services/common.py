@@ -3,7 +3,7 @@ from datetime import date
 
 def norm(s) -> str:
     """Trim and collapse repeated spaces."""
-    return " ".join((s or "").split())
+    return " ".join(str(s if s is not None else "").split())
 
 
 def age_on(dob: date, today: date) -> int:

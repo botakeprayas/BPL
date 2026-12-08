@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Import preview{% endblock %}
+{% block content %}
+<h1>Check: {{ spec.title }}</h1>
+<p class="muted">File: <b>{{ plan.filename }}</b> &middot; <b>Nothing has been saved yet.</b></p>
+
+{% if plan.file_error %}
+<div class="flash err"><b>This file cannot be imported:</b> {{ plan.file_error }}</div>
+<p><a class="btn sec" href="/import">Back</a> <a href="/import/report/{{ token }}.csv">Download problem report</a></p>
+{% else %}
+
+{% for n in plan.notes %}<div class="flash warn">{{ n }}</div>{% endfor %}
+{% if plan.ignored_columns %}<p class="muted small">Columns not used by this import: {{ plan.ignored_columns | join(', ') }}</p>{% endif %}
+
+<div class="card">
+<span class="stat"><b>{{ counts.total }}</b>rows</span>
+<span class="stat"><b class="st-ok">{{ counts.create }}</b>to create</span>
+<span class="stat"><b class="st-ok">{{ counts['update'] }}</b>to update</span>
+<span class="stat"><b class="st-ok">{{ counts.link }}</b>to link</span>
+<span class="stat"><b class="st-unchanged">{{ counts.unchanged }}</b>already imported</span>
+<span class="stat"><b class="st-warning">{{ counts.warnings }}</b>warnings</span>
+<span class="stat"><b class="st-error">{{ counts.skipped }}</b>will be skipped</span>
+</div>
+
+{% if plan.savable %}
+<form method="post" action="/import/commit" class="card">
+<input type="hidden" name="token" value="{{ token }}">
+<button>Confirm import ({{ plan.savable }} row{{ '' if plan.savable == 1 else 's' }} will be saved{% if counts.skipped %}, {{ counts.skipped }} skipped{% endif %})</button>
+<a class="btn sec" href="/import">Cancel</a>
+{% if plan.has_issues %}<a href="/import/report/{{ token }}.csv" style="margin-left:12px">Download problem report</a>{% endif %}
+<p class="muted small" style="margin-bottom:0">All valid rows are saved together in one step. If the database rejects anything, nothing is saved.</p>
+</form>
+{% else %}
+<div class="flash {{ 'err' if counts.skipped else 'ok' }}">
+{% if counts.skipped %}No valid rows to import. Fix the problems below and upload again.{% else %}Nothing to do: everything in this file is already imported.{% endif %}</div>
+<p><a class="btn sec" href="/import">Back</a> {% if plan.has_issues %}<a href="/import/report/{{ token }}.csv">Download problem report</a>{% endif %}</p>
+{% endif %}
+
+<div class="card scroll"><table>
+<tr><th>Row</th><th>Result</th><th>Item</th><th>Notes</th></tr>
+{% for r in shown %}
+<tr><td>{{ r.row_no }}</td>
+<td class="st-{{ r.status }}">{% if r.status == 'error' %}Skipped{% elif r.status == 'unchanged' %}Already imported{% elif r.will_save %}{{ {'create':'Create','update':'Update','link':'Link'}[r.action] }}{% if r.status == 'warning' %} (warning){% endif %}{% else %}Warning{% endif %}</td>
+<td>{{ r.label }}</td>
+<td class="small">{% for m in r.messages %}<div>{{ m }}</div>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% if plan.results | length > shown | length %}<p class="muted small">Showing the first {{ shown | length }} of {{ plan.results | length }} rows. The problem report has every problem row.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

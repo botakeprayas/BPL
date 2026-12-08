@@ -23,3 +23,15 @@ alembic upgrade head
 uvicorn app.main:app --reload    # http://127.0.0.1:8000   (Admin login -> Players / Teams / Seasons)
 pytest
 ```
+
+## Importing old records (Admin login -> Import)
+Web: **Import** in the menu. Check a file first (nothing is saved), then press Confirm.
+Order: Teams, Players, Memberships, Match summaries, Player stats. Templates can be downloaded on that page.
+
+Command line (dry run unless `--commit`):
+```bash
+python scripts/import_file.py teams data/teams.csv
+python scripts/import_file.py players data/players.csv --commit
+python scripts/import_file.py memberships data/players.csv --season "BPL 2026" --commit
+```
+After pulling this phase run: `alembic revision --autogenerate -m "phase 3 history and import tables"` then `alembic upgrade head`.

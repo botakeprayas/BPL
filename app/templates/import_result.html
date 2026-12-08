@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Import result{% endblock %}
+{% block content %}
+{% if plan.file_error %}
+<div class="flash err"><b>Nothing was imported:</b> {{ plan.file_error }}</div>
+<p><a class="btn sec" href="/import">Back</a></p>
+{% else %}
+<h1>Import finished: {{ spec.title }}</h1>
+<div class="flash ok">Saved {{ counts.create + counts['update'] + counts.link }} row(s) from <b>{{ plan.filename }}</b>.</div>
+{% for n in plan.notes %}<div class="flash warn">{{ n }}</div>{% endfor %}
+<div class="card">
+<span class="stat"><b class="st-ok">{{ counts.create }}</b>created</span>
+<span class="stat"><b class="st-ok">{{ counts['update'] }}</b>updated</span>
+<span class="stat"><b class="st-ok">{{ counts.link }}</b>linked</span>
+<span class="stat"><b class="st-unchanged">{{ counts.unchanged }}</b>already there</span>
+<span class="stat"><b class="st-error">{{ counts.skipped }}</b>skipped</span>
+</div>
+{% if problems %}
+<h2>Rows that were skipped or need attention</h2>
+<p><a class="btn" href="/import/report/{{ token }}.csv">Download problem report (CSV)</a></p>
+<div class="card scroll"><table>
+<tr><th>Row</th><th>Result</th><th>Item</th><th>Reason</th></tr>
+{% for r in problems %}
+<tr><td>{{ r.row_no }}</td><td class="st-{{ r.status }}">{{ 'Skipped' if r.status == 'error' else 'Saved with warning' if r.will_save else 'Warning' }}</td><td>{{ r.label }}</td>
+<td class="small">{% for m in r.messages %}<div>{{ m }}</div>{% endfor %}</td></tr>
+{% endfor %}
+</table></div>
+{% endif %}
+<p><a class="btn" href="/import">Import another file</a>
+<a class="btn sec" href="/players">Players</a> <a class="btn sec" href="/teams">Teams</a> <a class="btn sec" href="/history">Historical matches</a></p>
+{% endif %}
+{% endblock %}

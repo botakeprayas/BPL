@@ -1,4 +1,5 @@
 import hmac
+import uuid
 from datetime import date
 
 from fastapi import Request
@@ -16,6 +17,19 @@ def require_admin(request: Request):
     if not request.session.get("admin"):
         raise NotAuthenticated()
 
+def require_scorer(request: Request):
+    """Scoring pages: the admin or a logged-in scorer. (Admin pages still need require_admin.)"""
+    if not (request.session.get("admin") or request.session.get("role") == "scorer"):
+        raise NotAuthenticated()
+
+
+def scorer_identity(request: Request) -> tuple[str, str]:
+    """(owner_id, label) used for the one-scorer-per-match lock and the audit trail."""
+    sid = request.session.get("scorer_id")
+    if not sid:
+        sid = request.session["scorer_id"] = uuid.uuid4().hex
+    who = "Admin" if request.session.get("admin") else "Scorer"
+    return sid, f"{who} {sid[:4]}"
 
 def pin_ok(given: str, expected: str) -> bool:
     return hmac.compare_digest((given or "").encode(), expected.encode())

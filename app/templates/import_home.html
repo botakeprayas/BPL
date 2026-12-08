@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Import data{% endblock %}
+{% block content %}
+<h1>Import data</h1>
+
+<div class="card">
+<h2 style="margin-top:0">1. Check a file (nothing is saved yet)</h2>
+<form method="post" action="/import/preview" enctype="multipart/form-data">
+<div class="row">
+<label>What are you importing?
+<select name="kind" required>
+{% for k, s in kinds.items() %}<option value="{{ k }}">{{ loop.index }}. {{ s.title }}</option>{% endfor %}
+</select></label>
+<label>Default season <span class="muted small">(used when the file has no season column)</span>
+<input name="default_season" placeholder="BPL 2026"></label>
+</div>
+<label>File (.csv or .xlsx, max 5 MB)<input type="file" name="file" accept=".csv,.xlsx" required></label>
+<button>Check file</button>
+</form>
+<p class="muted small">You will see every row with its problems first. Only after you press <b>Confirm</b> is anything saved.
+Re-importing the same file is safe: existing records are recognised and not duplicated.
+Import in this order: Teams, Players, Memberships, Match summaries, Player stats.</p>
+</div>
+
+<h2>2. Download a template</h2>
+{% for k, s in kinds.items() %}
+<div class="card">
+<div class="row" style="align-items:center"><div><b>{{ loop.index }}. {{ s.title }}</b><div class="muted small">{{ s.description }}</div></div>
+<div class="fit"><a class="btn sec" href="/import/templates/{{ k }}.csv">CSV</a> <a class="btn sec" href="/import/templates/{{ k }}.xlsx">Excel</a></div></div>
+<div class="scroll"><table>
+<tr><th>Column</th><th>Required</th><th>Also accepted as</th><th>What to put</th></tr>
+{% for c in s.columns %}
+<tr><td><code>{{ c.name }}</code>{% if not c.in_template %} <span class="muted small">(not in template)</span>{% endif %}</td>
+<td>{% if c.required %}yes{% else %}{% set grp = [] %}{% for g in s.required_any if c.name in g %}{% set _ = grp.append(1) %}{% endfor %}{{ 'one of a pair' if grp else '' }}{% endif %}</td>
+<td class="muted small">{{ c.aliases | join(', ') }}</td><td class="small">{{ c.help }}</td></tr>
+{% endfor %}
+</table></div>
+</div>
+{% endfor %}
+
+<p><a href="/history">View imported historical matches</a></p>
+{% endblock %}

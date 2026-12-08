@@ -8,6 +8,7 @@ from app.models import Player
 from app.services import DuplicateWarning, ValidationError
 from app.templating import templates
 from app.uploads import save_image
+from app.services import career_stats
 
 router = APIRouter(prefix="/players", dependencies=[Depends(require_admin)])
 
@@ -81,8 +82,9 @@ def profile(player_id: int, request: Request, db: Session = Depends(get_db)):
     if not p:
         flash(request, "Player not found.", "err")
         return redirect("/players")
-    return templates.TemplateResponse(request, "player_profile.html",
-                                      {"p": p, "history": services.player_history(db, player_id)})
+    seasons, totals = career_stats.career_summary(db, player_id)
+    return templates.TemplateResponse(request, "player_profile.html", {
+        "p": p, "history": services.player_history(db, player_id), "career": seasons, "career_total": totals})
 
 
 @router.get("/{player_id}/edit")

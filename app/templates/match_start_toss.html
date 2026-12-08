@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Toss{% endblock %}
+{% block content %}
+{% include "_wizard_steps.html" %}
+<h1>Toss</h1>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form method="post" action="/matches/{{ m.id }}/start/toss">
+<div class="card">
+<h2 style="margin-top:0">Who won the toss?</h2>
+<label class="pick"><input type="radio" name="winner" value="{{ team_a.id }}" required {{ 'checked' if m.toss_winner_id == team_a.id }}><span><b>{{ team_a.name }}</b></span></label>
+<label class="pick"><input type="radio" name="winner" value="{{ team_b.id }}" required {{ 'checked' if m.toss_winner_id == team_b.id }}><span><b>{{ team_b.name }}</b></span></label>
+</div>
+<div class="card">
+<h2 style="margin-top:0">They chose to...</h2>
+<label class="pick"><input type="radio" name="decision" value="bat" required {{ 'checked' if m.toss_decision == 'bat' }}><span><b>Bat first</b></span></label>
+<label class="pick"><input type="radio" name="decision" value="field" required {{ 'checked' if m.toss_decision == 'field' }}><span><b>Bowl first</b></span></label>
+</div>
+<div class="sticky-actions">
+<button type="submit">Record toss and continue</button>
+<a class="btn sec" href="/matches/{{ m.id }}/start/squads">Back to XI</a>
+</div>
+</form>
+{% endblock %}

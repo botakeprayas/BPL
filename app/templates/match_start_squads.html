@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}Playing XI{% endblock %}
+{% block content %}
+{% include "_wizard_steps.html" %}
+<h1>Select the playing XI</h1>
+<p class="muted small">Each team needs exactly <b>{{ need }}</b> players (set by the rule set). Tap names to select.</p>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if notice %}<div class="flash ok">{{ notice }}</div>{% endif %}
+
+<form method="post" action="/matches/{{ m.id }}/start/squads">
+{% for t in teams %}
+<div class="card" data-team>
+<h2 style="margin-top:0">{{ t.team.name }} <span class="tag"><span data-count>{{ t.count }}</span> / {{ need }}</span></h2>
+{% for c in t.pool %}
+<label class="pick"><input type="checkbox" name="xi_{{ t.team.id }}" value="{{ c.player.id }}" {{ 'checked' if c.selected }}>
+<span>{% if c.jersey_no is not none %}#{{ c.jersey_no }} {% endif %}<b>{{ c.player.full_name }}</b>
+{% if c.is_captain %}(C){% endif %}{% if c.is_vice_captain %}(VC){% endif %}
+{% if c.substitute %}<span class="tag">last-minute</span>{% endif %}</span></label>
+{% else %}<p class="muted">No players in this team's squad for this season yet. Add players below or on the Seasons page.</p>{% endfor %}
+
+<details {{ 'open' if add_state.get('team_id') == t.team.id }} style="margin-top:10px">
+<summary><b>+ Add a last-minute player</b></summary>
+<label>Existing player
+<select name="player_id"><option value="">Choose...</option>{% for p in t.options %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+<p class="muted small" style="margin:0 0 8px">or create a new player:</p>
+<div class="row">
+<label>First name<input name="first_name" value="{{ add_state.get('first_name', '') if add_state.get('team_id') == t.team.id }}"></label>
+<label>Last name<input name="last_name" value="{{ add_state.get('last_name', '') if add_state.get('team_id') == t.team.id }}"></label>
+</div>
+{% if add_state.get('duplicate') and add_state.get('team_id') == t.team.id %}
+<label class="pick"><input type="checkbox" name="confirm_duplicate" value="1"> <span>Yes, this is a different person with the same name</span></label>
+{% endif %}
+<button class="sec" type="submit" name="team_id" value="{{ t.team.id }}" formaction="/matches/{{ m.id }}/start/add-player">Add to {{ t.team.name }}</button>
+</details>
+</div>
+{% endfor %}
+<div class="sticky-actions">
+<button type="submit">Save XI and continue</button>
+<a class="btn sec" href="/matches/{{ m.id }}">Back</a>
+</div>
+</form>
+<script>
+document.querySelectorAll('[data-team]').forEach(function (box) {
+  var out = box.querySelector('[data-count]');
+  function update() { out.textContent = box.querySelectorAll('input[type=checkbox][name^="xi_"]:checked').length; }
+  box.addEventListener('change', update); update();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Matches{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>Matches</h1>
+<div class="fit"><a class="btn sec" href="/matches/generate{{ '?season_id=%d' % season.id if season }}">Generate fixtures</a>
+<a class="btn" href="/matches/new{{ '?season_id=%d' % season.id if season }}">New match</a></div></div>
+
+{% if not seasons %}
+<div class="card">No seasons yet. <a href="/seasons">Create a season</a> first.</div>
+{% else %}
+<form class="card row" method="get" action="/matches">
+<label>Season<select name="season_id" onchange="this.form.submit()">
+{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if season and season.id == s.id }}>{{ s.name }}</option>{% endfor %}
+</select></label></form>
+
+{% if season %}
+<p class="tabs">
+<a href="/matches?season_id={{ season.id }}" class="{{ 'on' if not group }}">All ({{ counts['all'] }})</a>
+<a href="/matches?season_id={{ season.id }}&status=upcoming" class="{{ 'on' if group == 'upcoming' }}">Upcoming ({{ counts['upcoming'] }})</a>
+<a href="/matches?season_id={{ season.id }}&status=live" class="{{ 'on' if group == 'live' }}">Live ({{ counts['live'] }})</a>
+<a href="/matches?season_id={{ season.id }}&status=completed" class="{{ 'on' if group == 'completed' }}">Completed ({{ counts['completed'] }})</a>
+<a href="/matches?season_id={{ season.id }}&status=cancelled" class="{{ 'on' if group == 'cancelled' }}">Cancelled ({{ counts['cancelled'] }})</a>
+</p>
+<div class="card scroll"><table>
+<tr><th>#</th><th>When</th><th>Match</th><th>Group</th><th>Venue</th><th>Status</th><th></th></tr>
+{% for m in matches %}
+{% set badge = m.status | match_badge %}
+<tr class="{{ 'dim' if m.status == 'abandoned' }}">
+<td>{{ m.id }}</td><td>{{ m.scheduled_at | dt }}</td>
+<td><b>{{ teams[m.team_a_id].name }}</b> v <b>{{ teams[m.team_b_id].name }}</b>{% if m.stage != 'league' %} <span class="tag">{{ m.stage }}</span>{% endif %}</td>
+<td>{{ m.group_name or '-' }}</td><td class="small">{{ m.venue or '-' }}</td>
+<td><span class="badge b-{{ badge[1] }}">{{ badge[0] }}</span></td>
+<td><a class="btn sec" href="/matches/{{ m.id }}">Open</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No matches here yet. Use <b>Generate fixtures</b> or <b>New match</b>.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% if not comm.entries %}<div class="card"><p class="muted">Commentary starts with the first ball.</p></div>
+{% else %}
+<div class="mc-inn">{% for o in comm.options %}<button type="button" class="{{ '' if o.no == comm.selected else 'sec' }}" data-inn="{{ o.no }}">{{ o.label }}</button>{% endfor %}</div>
+<div class="card">
+  {% for e in comm.entries %}
+    {% if e.kind == 'over' %}<p class="cm cm-over">{{ e.text }}</p>
+    {% else %}<p class="cm cm-{{ e.kind }}">{% if e.over_label %}<b>{{ e.over_label }}</b> {% endif %}{% if e.wicket %}<span class="chip w">W</span> {% endif %}{{ e.text }}</p>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}

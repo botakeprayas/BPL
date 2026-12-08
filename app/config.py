@@ -25,6 +25,20 @@ class Settings(BaseSettings):
 
     admin_pin: str = DEFAULT_ADMIN_PIN
     secret_key: str = DEFAULT_SECRET_KEY
+    scorer_pin: str = ""  # PIN for the scorer role (can score, cannot use the admin pages). Empty = no scorer login
+    scorer_lock_seconds: int = 120  # a scorer who is idle this long loses the match lock
+    public_base_url: str = ""  # e.g. http://192.168.1.20:8000 or https://bpl.example.com: used for share links + QR codes
+    public_rate_limit_per_minute: int = 300  # requests per IP per minute on the public pages (a ground's wifi shares one IP)
+    ws_max_per_ip: int = 20  # live WebSocket connections allowed per IP
+    trust_proxy_headers: bool = False  # True behind a reverse proxy: use X-Forwarded-For as the visitor's IP
+
+    export_rate_limit_per_minute: int = 20  # PDF / image downloads per IP per minute (they cost more than a page)
+    pdf_font_path: str = ""  # optional .ttf for names that need more than English letters (see scorecard_export.py)
+    pdf_font_bold_path: str = ""
+    image_font_path: str = ""
+    image_font_bold_path: str = ""
+
+    import_dir: str = "var/imports"  # temp copies of uploaded import files (deleted after 24h)
 
     @model_validator(mode="after")
     def _no_default_secrets_outside_dev(self) -> Self:

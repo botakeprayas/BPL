@@ -1,0 +1,26 @@
+{% if not live %}
+<div class="card"><p><b>The match has not started yet.</b></p>
+  <p class="muted">{% if header.when %}{{ header.when | dt }}{% endif %}{% if header.venue %} &middot; {{ header.venue }}{% endif %}</p></div>
+{% else %}
+<div class="card mc-now">
+  <div class="mc-line"><b>{{ live.team }}</b> &middot; innings {{ live.innings_no }}{% if live.super %} &middot; super over{% endif %}
+    {% if live.free_hit %} <span class="fh">FREE HIT</span>{% endif %}</div>
+  <div class="mc-score">{{ live.runs }}/{{ live.wickets }} <small>({{ live.overs }} / {{ live.total_overs }} ov)</small></div>
+  <div class="muted">CRR {{ '%.2f'|format(live.crr) if live.crr is not none else '-' }}
+    {% if live.target %} &middot; Target {{ live.target }} &middot; Need {{ live.required_runs }} from {{ live.balls_left }}{% if live.rrr is not none %} &middot; RRR {{ '%.2f'|format(live.rrr) }}{% endif %}{% endif %}</div>
+  {% if live.status_text %}<div class="muted">{{ live.status_text }}</div>{% endif %}
+</div>
+<div class="card scroll">
+  <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+  {% for b in live.batters %}<tr class="{{ 'on' if b.on_strike }}"><td>{{ b.name }}{{ ' *' if b.on_strike }}</td><td>{{ b.runs }}</td><td>{{ b.balls }}</td><td>{{ b.fours }}</td><td>{{ b.sixes }}</td><td>{{ '%.0f'|format(b.sr) if b.sr is not none else '-' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Waiting for the next batter</td></tr>{% endfor %}</table>
+  {% if live.bowler %}<p><b>{{ live.bowler.name }}</b> {{ live.bowler.overs }}-{{ live.bowler.maidens }}-{{ live.bowler.runs }}-{{ live.bowler.wickets }}
+    <span class="muted">econ {{ '%.2f'|format(live.bowler.econ) if live.bowler.econ is not none else '-' }}</span></p>{% endif %}
+  <div class="chips">{% if live.chips_title %}<span class="muted small">{{ live.chips_title }} ({{ live.over_number }})</span>
+    {% for l in live.chips %}<span class="chip {{ 'w' if 'W' in l else 'b' if l in ('4', '6') else 'x' if ('wd' in l or 'nb' in l) else '' }}">{{ l }}</span>{% endfor %}{% endif %}</div>
+  {% if live.partnership %}<p class="muted small">Partnership: {{ live.partnership.names }} {{ live.partnership.runs }} ({{ live.partnership.balls }})</p>{% endif %}
+</div>
+<div class="card"><h2 style="margin-top:0">Latest</h2>
+  {% for e in live.recent %}<p class="cm cm-{{ e.kind }}">{% if e.over_label %}<b>{{ e.over_label }}</b> {% endif %}{{ e.text }}</p>
+  {% else %}<p class="muted">No balls yet.</p>{% endfor %}</div>
+{% endif %}

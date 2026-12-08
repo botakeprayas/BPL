@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Scoring{% endblock %}
+{% block content %}
+<p class="muted small">{{ batting_team.name }} v {{ bowling_team.name }} &middot; Innings {{ innings.innings_no }}
+<span class="badge b-live">Live</span></p>
+<div class="card">
+<div class="muted">{{ batting_team.name }}</div>
+<div class="score-head">{{ score.runs }}/{{ score.wickets }} <span class="muted" style="font-size:16px">({{ score.overs }} ov)</span></div>
+</div>
+<div class="card">
+<table class="kv">
+<tr><td>Striker</td><td><b>{{ striker.full_name }}</b> *</td></tr>
+<tr><td>Non-striker</td><td>{{ non_striker.full_name }}</td></tr>
+<tr><td>Bowler</td><td>{{ bowler.full_name }}</td></tr>
+</table>
+</div>
+<div class="flash warn">The run and wicket buttons arrive in the next phase. The match is live and ready for scoring.</div>
+<p><a class="btn sec" href="/matches/{{ m.id }}">Match details</a></p>
+{% endblock %}

@@ -1,0 +1,25 @@
+<h2>Live now</h2>
+{% for c in lists.live %}
+<a class="mcard" href="/m/{{ c.id }}">
+  <div class="mc-t">{{ c.title }} {% set badge = c.status | match_badge %}<span class="badge b-{{ badge[1] }}">{{ badge[0] }}</span></div>
+  {% for l in c.lines %}<div class="mc-l"><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} <span class="muted">({{ l.overs }} ov)</span></div>{% endfor %}
+  {% if c.chase %}<div class="muted small">{{ c.chase }}</div>{% endif %}
+</a>
+{% else %}<p class="muted">No live matches right now.</p>{% endfor %}
+
+<h2>Coming up</h2>
+{% for c in lists.upcoming %}
+<a class="mcard" href="/m/{{ c.id }}">
+  <div class="mc-t">{{ c.title }}</div>
+  <div class="muted small">{{ c.when | dt }}{% if c.venue %} &middot; {{ c.venue }}{% endif %}{% if c.stage != 'league' %} &middot; {{ c.stage }}{% endif %}</div>
+</a>
+{% else %}<p class="muted">No matches scheduled.</p>{% endfor %}
+
+<h2>Recent results</h2>
+{% for c in lists.recent %}
+<a class="mcard" href="/m/{{ c.id }}">
+  <div class="mc-t">{{ c.title }}</div>
+  {% for l in c.lines %}<div class="mc-l"><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} <span class="muted">({{ l.overs }} ov)</span></div>{% endfor %}
+  {% if c.result %}<div class="small"><b>{{ c.result }}</b></div>{% endif %}
+</a>
+{% else %}<p class="muted">No finished matches yet.</p>{% endfor %}

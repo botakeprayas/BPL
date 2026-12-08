@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if not ruleset_id %}
+<p class="tabs">Start from:
+{% for key, p in presets.items() %}<a href="/rulesets/new?preset={{ key }}">{{ p.label }}</a>{% endfor %}</p>
+{% endif %}
+{% if usage and usage.started %}
+<div class="flash warn">This rule set was used in {{ usage.started }} match(es) that already started or finished. Its rules are locked
+(you can still rename it). To change rules, go back and press <b>Duplicate</b>, then edit the copy.</div>
+{% elif usage and usage.total %}
+<div class="flash warn">Used by {{ usage.total }} upcoming match(es). Changes apply to all of them.</div>
+{% endif %}
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form class="card" method="post" action="{{ action }}">
+<label>Name<input name="name" value="{{ v.name }}" required maxlength="100"></label>
+<div class="row">
+{% for field, label, help in number_fields %}
+<label>{{ label }}<input name="{{ field }}" value="{{ v[field] }}" inputmode="numeric"{% if field != 'max_overs_per_bowler' %} required{% endif %}>
+{% if help %}<span class="muted small">{{ help }}</span>{% endif %}</label>
+{% endfor %}
+</div>
+<div class="checks" style="margin:10px 0 16px">
+{% for field, label, help in bool_fields %}
+<label title="{{ help }}"><input type="checkbox" name="{{ field }}" value="1" {{ 'checked' if v[field] }}> {{ label }}</label>
+{% endfor %}
+</div>
+<button>Save rule set</button> <a class="btn sec" href="/rulesets">Cancel</a>
+</form>
+{% endblock %}

@@ -14,9 +14,15 @@ def login_page(request: Request):
 
 @router.post("/login")
 def login(request: Request, pin: str = Form("")):
-    if pin_ok(pin, get_settings().admin_pin):
+    settings = get_settings()
+    if pin_ok(pin, settings.admin_pin):
+        request.session.clear()
         request.session["admin"] = True
         return redirect("/players")
+    if settings.scorer_pin and pin_ok(pin, settings.scorer_pin):
+        request.session.clear()
+        request.session["role"] = "scorer"  # can score matches, cannot use the admin pages
+        return redirect("/score")
     return templates.TemplateResponse(
         request, "login.html", {"error": "Wrong PIN.", "page_title": "Login"}, status_code=401
     )

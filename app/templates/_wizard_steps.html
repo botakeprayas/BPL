@@ -1,0 +1,5 @@
+<ol class="steps" aria-label="Match start steps">
+{% for n, label in [(1, 'Playing XI'), (2, 'Toss'), (3, 'Openers')] %}
+<li class="{{ 'on' if n == step_no }}{{ ' done' if n < step_no }}"><span>{{ n }}</span>{{ label }}</li>
+{% endfor %}
+</ol>

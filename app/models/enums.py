@@ -87,3 +87,4 @@ class WicketType(StrEnum):
     OBSTRUCTING_FIELD = "obstructing_field"
     TIMED_OUT = "timed_out"
     OTHER = "other"
+    RETIRED_HURT = "retired_hurt"  # not a wicket: the batter may come back

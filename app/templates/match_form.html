@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form class="card" method="post" action="{{ action }}">
+{% if match %}
+<input type="hidden" name="season_id" value="{{ v.season_id }}">
+<p class="muted">Season: <b>{{ seasons | selectattr('id', 'equalto', v.season_id | int) | map(attribute='name') | first }}</b></p>
+{% else %}
+<label>Season<select name="season_id" required>{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if v.season_id | string == s.id | string }}>{{ s.name }}</option>{% endfor %}</select></label>
+{% endif %}
+<div class="row">
+<label>Team A<select name="team_a_id" required><option value="">Choose...</option>{% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if v.team_a_id | string == t.id | string }}>{{ t.name }}</option>{% endfor %}</select></label>
+<label>Team B<select name="team_b_id" required><option value="">Choose...</option>{% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if v.team_b_id | string == t.id | string }}>{{ t.name }}</option>{% endfor %}</select></label>
+</div>
+<div class="row">
+<label>Rule set<select name="ruleset_id" required><option value="">Choose...</option>{% for r in rulesets %}<option value="{{ r.id }}" {{ 'selected' if v.ruleset_id | string == r.id | string }}>{{ r.name }} ({{ r.overs_per_innings }} ov / {{ r.players_per_team }} pl)</option>{% endfor %}</select>
+{% if not rulesets %}<span class="muted small">No rule sets yet. <a href="/rulesets/new">Create one</a>.</span>{% endif %}</label>
+<label>Stage<select name="stage">{% for st in stages %}<option value="{{ st }}" {{ 'selected' if v.stage == st }}>{{ st }}</option>{% endfor %}</select></label>
+<label>Group <span class="muted small">(optional)</span><input name="group_name" value="{{ v.group_name }}" maxlength="30"></label>
+</div>
+<div class="row">
+<label>Date and time <span class="muted small">(optional)</span><input type="datetime-local" name="scheduled_at" value="{{ v.scheduled_at }}"></label>
+<label>Venue <span class="muted small">(optional)</span><input name="venue" value="{{ v.venue }}" maxlength="200"></label>
+</div>
+<button>Save match</button> <a class="btn sec" href="{{ '/matches/%d' % match.id if match else '/matches' }}">Cancel</a>
+</form>
+{% endblock %}

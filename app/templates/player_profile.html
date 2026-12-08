@@ -19,4 +19,21 @@
 <td>{{ m.joined_on }}</td><td>{{ m.left_on or 'Current' }}</td></tr>
 {% else %}<tr><td colspan="6" class="muted">No team history yet.</td></tr>{% endfor %}
 </table></div>
+<h2>Batting career</h2>
+<div class="card scroll"><table>
+<tr><th>Season</th><th>Source</th><th>Mat</th><th>Inns</th><th>NO</th><th>Runs</th><th>HS</th><th>Avg</th><th>SR</th><th>4s</th><th>6s</th></tr>
+{% for l in career if l.has_batting %}
+<tr><td>{{ l.label }}</td><td><span class="tag">{{ l.source_label }}</span></td><td>{{ l.matches }}</td><td>{{ l.batting_innings }}</td><td>{{ l.not_outs }}</td><td>{{ l.runs }}</td><td>{{ l.highest_score }}</td><td>{{ l.average if l.average is not none else '-' }}</td><td>{{ l.strike_rate if l.strike_rate is not none else '-' }}</td><td>{{ l.fours }}</td><td>{{ l.sixes }}</td></tr>
+{% else %}<tr><td colspan="11" class="muted">No batting records yet.</td></tr>{% endfor %}
+{% if career_total.has_batting %}<tr><td><b>Career</b></td><td></td><td><b>{{ career_total.matches }}</b></td><td><b>{{ career_total.batting_innings }}</b></td><td><b>{{ career_total.not_outs }}</b></td><td><b>{{ career_total.runs }}</b></td><td><b>{{ career_total.highest_score }}</b></td><td><b>{{ career_total.average if career_total.average is not none else '-' }}</b></td><td><b>{{ career_total.strike_rate if career_total.strike_rate is not none else '-' }}</b></td><td><b>{{ career_total.fours }}</b></td><td><b>{{ career_total.sixes }}</b></td></tr>{% endif %}
+</table></div>
+<h2>Bowling career</h2>
+<div class="card scroll"><table>
+<tr><th>Season</th><th>Source</th><th>Mat</th><th>Inns</th><th>Overs</th><th>Runs</th><th>Wkts</th><th>Econ</th><th>Avg</th><th>Mdn</th></tr>
+{% for l in career if l.has_bowling %}
+<tr><td>{{ l.label }}</td><td><span class="tag">{{ l.source_label }}</span></td><td>{{ l.matches }}</td><td>{{ l.bowling_innings }}</td><td>{{ l.overs }}</td><td>{{ l.runs_conceded }}</td><td>{{ l.wickets }}</td><td>{{ l.economy if l.economy is not none else '-' }}</td><td>{{ l.bowling_average if l.bowling_average is not none else '-' }}</td><td>{{ l.maidens }}</td></tr>
+{% else %}<tr><td colspan="10" class="muted">No bowling records yet.</td></tr>{% endfor %}
+{% if career_total.has_bowling %}<tr><td><b>Career</b></td><td></td><td><b>{{ career_total.matches }}</b></td><td><b>{{ career_total.bowling_innings }}</b></td><td><b>{{ career_total.overs }}</b></td><td><b>{{ career_total.runs_conceded }}</b></td><td><b>{{ career_total.wickets }}</b></td><td><b>{{ career_total.economy if career_total.economy is not none else '-' }}</b></td><td><b>{{ career_total.bowling_average if career_total.bowling_average is not none else '-' }}</b></td><td><b>{{ career_total.maidens }}</b></td></tr>{% endif %}
+</table></div>
+<p class="muted small">"historical" = imported old totals, "live" = calculated from ball-by-ball scoring.</p>
 {% endblock %}

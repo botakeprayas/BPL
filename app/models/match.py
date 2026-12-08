@@ -45,6 +45,8 @@ class Match(Base):
     winner_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id", ondelete="RESTRICT"))
     margin_text: Mapped[str | None] = mapped_column(String(200))
     player_of_match_id: Mapped[int | None] = mapped_column(ForeignKey("players.id", ondelete="RESTRICT"))
+    group_name: Mapped[str | None] = mapped_column(String(30))  # e.g. "A" for group-stage fixtures
+    round_no: Mapped[int | None]  # round within the fixture list (round robin: 1, 2, 3...)
 
 
 class MatchPlayer(Base):

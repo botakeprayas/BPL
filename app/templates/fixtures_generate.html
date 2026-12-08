@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}Generate fixtures{% endblock %}
+{% block content %}
+<h1>Generate round-robin fixtures</h1>
+<p class="muted small">Every selected team plays every other team once (or twice for home-and-away). With groups, teams only play inside their own group.
+Nothing is saved until you press <b>Create these matches</b> on the preview.</p>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+<form class="card" method="post" action="/matches/generate">
+<div class="row">
+<label>Season<select name="season_id" required>{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if v.season_id | string == s.id | string }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>Rule set<select name="ruleset_id" required><option value="">Choose...</option>{% for r in rulesets %}<option value="{{ r.id }}" {{ 'selected' if v.ruleset_id | string == r.id | string }}>{{ r.name }}</option>{% endfor %}</select>
+{% if not rulesets %}<span class="muted small"><a href="/rulesets/new">Create a rule set first</a>.</span>{% endif %}</label>
+<label>Rounds<select name="legs"><option value="1" {{ 'selected' if v.legs == '1' }}>Single (each pair plays once)</option><option value="2" {{ 'selected' if v.legs == '2' }}>Home and away (twice)</option></select></label>
+</div>
+
+<h2>Teams</h2>
+{% if not teams %}<p class="muted">No active teams yet. <a href="/teams/new">Add teams</a> first.</p>{% endif %}
+<div class="checks scroll"><table>
+<tr><th>Play</th><th>Team</th><th>Group <span class="muted small">(only if using groups)</span></th></tr>
+{% for t in teams %}
+<tr><td><input type="checkbox" name="team_ids" value="{{ t.id }}" {{ 'checked' if t.id in v.team_ids }}></td><td>{{ t.name }}</td>
+<td><select name="group_{{ t.id }}"><option value="">-</option>{% for g in letters %}<option value="{{ g }}" {{ 'selected' if v.groups.get(t.id) == g }}>{{ g }}</option>{% endfor %}</select></td></tr>
+{% endfor %}
+</table></div>
+<label class="checks"><input type="radio" name="group_mode" value="none" {{ 'checked' if v.group_mode != 'groups' }}> One league (ignore the group column)</label>
+<label class="checks"><input type="radio" name="group_mode" value="groups" {{ 'checked' if v.group_mode == 'groups' }}> Use groups (every selected team needs a group)</label>
+
+<h2>Schedule <span class="muted small">(optional: leave the start empty to set times later)</span></h2>
+<div class="row">
+<label>First match starts<input type="datetime-local" name="start_at" value="{{ v.start_at }}"></label>
+<label>Minutes between matches<input name="interval_minutes" value="{{ v.interval_minutes }}" inputmode="numeric"></label>
+<label>Matches per day <span class="muted small">(blank = all on one day)</span><input name="matches_per_day" value="{{ v.matches_per_day }}" inputmode="numeric"></label>
+<label>Venue<input name="venue" value="{{ v.venue }}" maxlength="200"></label>
+</div>
+<button name="action" value="preview">Preview fixtures</button>
+{% if planned %}<button name="action" value="save">Create these matches</button>{% endif %}
+</form>
+
+{% if planned %}
+{% set todo = planned | rejectattr('skip') | list %}
+<h2>Preview: {{ todo | length }} match(es) to create{% if planned | length != todo | length %}, {{ planned | length - todo | length }} already exist and will be skipped{% endif %}</h2>
+<div class="card scroll"><table>
+<tr><th>#</th><th>Round</th><th>Group</th><th>Match</th><th>When</th><th></th></tr>
+{% for p in planned %}
+<tr class="{{ 'dim' if p.skip }}"><td>{{ loop.index }}</td><td>{{ p.round_no }}</td><td>{{ p.group_name or '-' }}</td>
+<td>{{ team_names[p.team_a_id] }} v {{ team_names[p.team_b_id] }}</td><td>{{ p.scheduled_at | dt if p.scheduled_at else '-' }}</td>
+<td>{% if p.skip %}<span class="tag">already exists</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p class="muted small">Now press <b>Create these matches</b> above to save them.</p></div>
+{% endif %}
+{% endblock %}

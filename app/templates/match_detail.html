@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% block title %}Match #{{ m.id }}{% endblock %}
+{% block content %}
+{% set badge = m.status | match_badge %}
+<div class="row" style="align-items:center">
+<h1>{{ team_a.name }} v {{ team_b.name }}</h1>
+<div class="fit"><span class="badge b-{{ badge[1] }}">{{ badge[0] }}</span></div></div>
+<p class="muted">{{ season.name }} &middot; {{ m.stage }}{% if m.group_name %} &middot; Group {{ m.group_name }}{% endif %}{% if m.round_no %} &middot; Round {{ m.round_no }}{% endif %}</p>
+
+<div class="card">
+<table class="kv">
+<tr><td>Date and time</td><td><b>{{ m.scheduled_at | dt }}</b></td></tr>
+<tr><td>Venue</td><td>{{ m.venue or 'Not set' }}</td></tr>
+<tr><td>Rule set</td><td><a href="/rulesets/{{ rs.id }}/edit">{{ rs.name }}</a></td></tr>
+{% if m.status == 'abandoned' %}<tr><td>Cancelled</td><td>{{ m.margin_text or '' }}</td></tr>{% endif %}
+</table>
+{% if m.status == 'scheduled' %}
+<p style="margin-top:12px"><a class="btn" href="/matches/{{ m.id }}/edit">Edit match</a></p>
+{% endif %}
+</div>
+
+{% if m.status == 'scheduled' %}
+{% if m.status in ('scheduled', 'toss') %}
+<p><a class="btn" href="/matches/{{ m.id }}/start">{{ 'Start match' if m.status == 'scheduled' else 'Continue match setup' }}</a></p>
+{% elif m.status in ('live', 'innings_break') %}
+<p><a class="btn" href="/matches/{{ m.id }}/score">Open scoring screen</a></p>
+{% endif %}
+<div class="row">
+<form class="card" method="post" action="/matches/{{ m.id }}/reschedule">
+<h2 style="margin-top:0">Reschedule</h2>
+<label>New date and time<input type="datetime-local" name="scheduled_at" value="{{ when_value }}" required></label>
+<label>Reason <span class="muted small">(optional)</span><input name="reason" maxlength="200"></label>
+<button>Save new time</button></form>
+<form class="card" method="post" action="/matches/{{ m.id }}/cancel" onsubmit="return confirm('Cancel this match?')">
+<h2 style="margin-top:0">Cancel match</h2>
+<label>Reason <span class="muted small">(optional)</span><input name="reason" maxlength="200"></label>
+<button class="danger">Cancel match</button></form>
+</div>
+{% elif m.status == 'abandoned' %}
+<form class="card" method="post" action="/matches/{{ m.id }}/reinstate"><button>Reinstate match</button></form>
+{% else %}
+<div class="flash warn">This match has started or finished, so it can no longer be edited here.</div>
+{% endif %}
+
+<h2>Teams</h2>
+<div class="row">
+{% for team in [team_a, team_b] %}
+<div class="card"><b>{{ team.name }}</b>
+{% set sq = squads[team.id] %}
+{% if sq %}<ul class="plain">{% for x in sq %}<li>{% if x.jersey_no is not none %}#{{ x.jersey_no }} {% endif %}{{ x.player.full_name }}{% if x.is_captain %} (C){% endif %}{% if x.is_vice_captain %} (VC){% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="muted small">No players assigned for this season yet.</p>{% endif %}</div>
+{% endfor %}
+</div>
+
+<h2>Rules for this match</h2>
+<div class="card"><table class="kv">
+{% for label, value in rule_rows %}<tr><td>{{ label }}</td><td>{{ value }}</td></tr>{% endfor %}
+</table></div>
+
+<h2>History</h2>
+<div class="card scroll"><table>
+<tr><th>When</th><th>What</th><th>By</th><th>Details</th></tr>
+{% for h in history %}
+<tr><td class="small">{{ h.when.strftime('%d %b %Y %H:%M') if h.when else '-' }}</td><td>{{ h.action }}</td><td>{{ h.user or '-' }}</td>
+<td class="small">{% for field, old, new in h.changes %}<div>{{ field }}: {{ old if old is not none else '-' }} &rarr; {{ new if new is not none else '-' }}</div>{% endfor %}{% if h.reason %}<div>Reason: {{ h.reason }}</div>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No changes recorded.</td></tr>{% endfor %}
+</table></div>
+<p><a href="/matches?season_id={{ m.season_id }}">&larr; Back to matches</a></p>
+{% endblock %}

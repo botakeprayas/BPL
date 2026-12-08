@@ -1,0 +1,195 @@
+{# The whole scorer screen. Every tap returns this block and HTMX swaps it in place of #scorer. #}
+{% macro pn(pid) %}{{ names.get(pid, '?') if pid else '-' }}{% endmacro %}
+{% macro sel() %}{% if nb %}<input type="hidden" name="nb" value="{{ nb }}">{% endif %}{% if bw %}<input type="hidden" name="bw" value="{{ bw }}">{% endif %}{% endmacro %}
+{% set qs = '?nb=%s&bw=%s'|format(nb or '', bw or '') %}
+{% set base = '/matches/%d/score'|format(m.id) %}
+<div id="scorer" class="sc" hx-target="#scorer" hx-swap="outerHTML">
+<div hx-get="{{ base }}/heartbeat" hx-trigger="every 30s" hx-swap="none"></div>
+
+<div class="sc-head">
+  <div class="sc-top"><span>{{ team_names[innings.batting_team_id] }} &middot; innings {{ innings.innings_no }}{% if innings.is_super_over %} &middot; SUPER OVER{% endif %}</span>
+    {% if state.free_hit_next and m.status == 'live' %}<span class="fh">FREE HIT</span>{% endif %}</div>
+  <div class="sc-score">{{ state.runs }}/{{ state.wickets }} <small>{{ state.overs }} / {{ state.total_overs }} ov</small></div>
+  <div class="sc-sub">CRR {{ '%.2f'|format(state.run_rate) if state.run_rate is not none else '-' }}
+    {% if state.target %} &middot; Target {{ state.target }} &middot; Need {{ state.required_runs }} from {{ state.balls_left }}{% if state.required_rate is not none %} &middot; RRR {{ '%.2f'|format(state.required_rate) }}{% endif %}{% endif %}</div>
+</div>
+
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if notice %}<div class="flash ok">{{ notice }}</div>{% endif %}
+
+<table class="sc-tbl">
+<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+{% for pid, star in [(state.striker_id, true), (state.non_striker_id, false)] %}
+  {% if pid %}{% set b = state.batters[pid] %}
+  <tr class="{{ 'on' if star }}"><td>{{ pn(pid) }}{{ ' *' if star }}</td><td>{{ b.runs }}</td><td>{{ b.balls }}</td><td>{{ b.fours }}</td><td>{{ b.sixes }}</td><td>{{ '%.0f'|format(b.strike_rate) if b.strike_rate is not none else '-' }}</td></tr>
+  {% elif state.needs_new_batter %}<tr><td colspan="6" class="muted">new batter needed</td></tr>{% endif %}
+{% endfor %}
+</table>
+{% set bid = state.bowler_id or state.last_over_bowler_id or innings.opening_bowler_id %}
+{% set bst = state.bowlers.get(bid) %}
+<div class="sc-bowl"><b>{{ pn(bid) }}</b>
+  {% if bst %}{{ bst.overs }}-{{ bst.maidens }}-{{ bst.runs }}-{{ bst.wickets }} <span class="muted">econ {{ '%.2f'|format(bst.economy) if bst.economy is not none else '-' }}</span>{% else %}<span class="muted">yet to bowl</span>{% endif %}</div>
+{% set ov = state.over_summaries[-1] if state.over_summaries else none %}
+<div class="chips">
+  {% if ov %}<span class="muted small">{{ 'Last over' if state.over_complete else 'This over' }} ({{ ov.number }})</span>
+  {% for l in ov.labels %}<span class="chip {{ 'w' if 'W' in l else 'b' if l in ('4', '6') else 'x' if ('wd' in l or 'nb' in l) else '' }}">{{ l }}</span>{% endfor %}
+  {% else %}<span class="muted small">No balls yet</span>{% endif %}
+</div>
+
+{# ------------------------------------------------------------------ the body #}
+{% if view == 'pad' %}
+<form id="pad" hx-post="{{ base }}/ball" hx-disabled-elt="find button">
+  <input type="hidden" name="rid" value="{{ rid }}">{{ sel() }}
+  <div class="pad">{% for r in (0, 1, 2, 3, 4, 6) %}<button class="k {{ 'b' if r in (4, 6) }}" name="act" value="run:{{ r }}">{{ r }}</button>{% endfor %}</div>
+  <div class="pad pad4">
+    <button type="button" class="k x" hx-get="{{ base }}/extra/wide{{ qs }}">Wide</button>
+    <button type="button" class="k x" hx-get="{{ base }}/extra/noball{{ qs }}">No Ball</button>
+    <button type="button" class="k x" hx-get="{{ base }}/extra/bye{{ qs }}">Bye</button>
+    <button type="button" class="k x" hx-get="{{ base }}/extra/legbye{{ qs }}">Leg Bye</button>
+  </div>
+  <div class="pad pad3">
+    <button type="button" class="k w" hx-get="{{ base }}/wicket{{ qs }}">Wicket</button>
+    <button type="button" class="k u" hx-post="{{ base }}/undo" hx-vals='{"rid": "{{ rid }}"}' hx-confirm="Undo the last ball?">Undo</button>
+    <button type="button" class="k m" hx-get="{{ base }}/more{{ qs }}">More</button>
+  </div>
+</form>
+
+{% elif view == 'extra' %}
+<form class="card" hx-post="{{ base }}/ball" hx-disabled-elt="find button">
+  <input type="hidden" name="rid" value="{{ rid }}">{{ sel() }}
+  {% if x.kind == 'wide' %}
+    <h2>Wide</h2><p class="muted">Extra runs run besides the wide itself:</p>
+    <div class="pad">{% for r in (0, 1, 2, 3, 4) %}<button class="k x" name="act" value="wide:{{ r }}">{{ '+%d'|format(r) if r else 'Wd' }}</button>{% endfor %}</div>
+  {% elif x.kind == 'noball' %}
+    <h2>No ball</h2><p class="muted">Runs off the bat:</p>
+    <div class="pad">{% for r in (0, 1, 2, 3, 4, 6) %}<button class="k x" name="act" value="noball:{{ r }}:0">{{ r if r else 'Nb' }}</button>{% endfor %}</div>
+    <p class="muted">or byes run off the no-ball:</p>
+    <div class="pad pad4">{% for r in (1, 2, 3, 4) %}<button class="k x" name="act" value="noball:0:{{ r }}">Nb+{{ r }}b</button>{% endfor %}</div>
+  {% else %}
+    <h2>{{ 'Byes' if x.kind == 'bye' else 'Leg byes' }}</h2><p class="muted">Runs:</p>
+    <div class="pad pad4">{% for r in (1, 2, 3, 4) %}<button class="k x" name="act" value="{{ x.kind }}:{{ r }}">{{ r }}</button>{% endfor %}</div>
+  {% endif %}
+  <button type="button" class="k u" hx-get="{{ base }}/screen{{ qs }}">Cancel</button>
+</form>
+
+{% elif view == 'wicket_type' %}
+<div class="card"><h2>How is he out?</h2>
+  <div class="pad pad2">{% for t, label in [('bowled', 'Bowled'), ('caught', 'Caught'), ('lbw', 'LBW'), ('run_out', 'Run out'), ('stumped', 'Stumped'), ('hit_wicket', 'Hit wicket'), ('obstructing_field', 'Obstructing')] %}
+    <button type="button" class="k w" hx-get="{{ base }}/wicket?type={{ t }}&nb={{ nb or '' }}&bw={{ bw or '' }}">{{ label }}</button>{% endfor %}</div>
+  <button type="button" class="k u" hx-get="{{ base }}/screen{{ qs }}">Cancel</button></div>
+
+{% elif view == 'wicket_form' %}
+{% if x.missing %}<div class="card"><p>Choose how the batter is out first.</p><button type="button" class="k u" hx-get="{{ base }}/wicket{{ qs }}">Back</button></div>
+{% else %}
+<form class="card" hx-post="{{ base }}/wicket" hx-disabled-elt="find button">
+  <input type="hidden" name="rid" value="{{ rid }}"><input type="hidden" name="wtype" value="{{ x.type }}">{{ sel() }}
+  <h2>{{ x.label }}</h2>
+  {% if x.ui.who %}<p class="muted">Who is out?</p>
+    <label class="pick"><input type="radio" name="out" value="{{ state.striker_id }}" required><span>{{ pn(state.striker_id) }} (striker)</span></label>
+    {% if state.non_striker_id %}<label class="pick"><input type="radio" name="out" value="{{ state.non_striker_id }}" required><span>{{ pn(state.non_striker_id) }} (non-striker)</span></label>{% endif %}
+  {% endif %}
+  {% if x.ui.fielder %}<label>Fielder
+    <select name="fielder"><option value="">Not recorded</option>{% for f in x.fielders %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if x.ui.runs %}<p class="muted">Runs completed before the run out:</p>
+    <div class="pad pad4">{% for r in (0, 1, 2, 3) %}<label class="pick"><input type="radio" name="runs" value="{{ r }}" {{ 'checked' if r == 0 }}><span>{{ r }}</span></label>{% endfor %}</div>{% endif %}
+  {% if x.ui.balls|length > 1 %}<label>On a
+    <select name="ball">{% for b in x.ui.balls %}<option value="{{ b }}">{{ x.ball_labels[b] }}</option>{% endfor %}</select></label>{% endif %}
+  <button class="k w">Confirm wicket</button>
+  <button type="button" class="k u" hx-get="{{ base }}/wicket{{ qs }}">Back</button>
+</form>
+{% endif %}
+
+{% elif view == 'pick_batter' %}
+<div class="card"><h2>Select the new batter</h2>
+  {% for o in x.options %}<button type="button" class="k pickbtn" hx-get="{{ base }}/screen?nb={{ o.id }}&bw={{ bw or '' }}">{{ o.name }}{% if o.retired %} <small>(retired hurt, {{ o.runs }} runs)</small>{% endif %}</button>
+  {% else %}<p class="muted">No batters left.</p>{% endfor %}
+  <button type="button" class="k u" hx-post="{{ base }}/undo" hx-vals='{"rid": "{{ rid }}"}' hx-confirm="Undo the last ball?">Undo last ball</button></div>
+
+{% elif view == 'pick_bowler' %}
+<div class="card"><h2>Select the next bowler</h2>
+  {% for o in x.options %}
+    {% if o.allowed %}<button type="button" class="k pickbtn" hx-get="{{ base }}/screen?nb={{ nb or '' }}&bw={{ o.id }}">{{ o.name }} <small>{{ o.overs }}-{{ o.runs }}-{{ o.wickets }}</small></button>
+    {% else %}<button type="button" class="k pickbtn" disabled>{{ o.name }} <small>{{ o.reason }}</small></button>{% endif %}
+  {% endfor %}
+  <button type="button" class="k u" hx-post="{{ base }}/undo" hx-vals='{"rid": "{{ rid }}"}' hx-confirm="Undo the last ball?">Undo last ball</button></div>
+
+{% elif view == 'more' %}
+<div class="card"><h2>Changes</h2>
+  <button type="button" class="k m" hx-post="{{ base }}/change/swap" hx-vals='{"rid": "{{ rid }}"}' hx-confirm="Swap the batters (change who is on strike)?">Swap batters</button>
+  <button type="button" class="k m" hx-get="{{ base }}/change/bowler{{ qs }}">Change bowler (injury)</button>
+  <button type="button" class="k m" hx-get="{{ base }}/change/retire{{ qs }}">Retire a batter</button>
+  <button type="button" class="k m" hx-get="{{ base }}/change/substitute{{ qs }}">Add a substitute</button>
+  <button type="button" class="k u" hx-get="{{ base }}/screen{{ qs }}">Back to scoring</button></div>
+
+{% elif view == 'change_bowler' %}
+<div class="card"><h2>Replace the bowler</h2>
+  {% if not state.bowler_id %}<p>A bowler can only be replaced in the middle of an over.</p>
+  {% else %}<p>{{ pn(state.bowler_id) }} cannot finish the over. Who bowls the rest of it?</p>
+  <form hx-post="{{ base }}/change/bowler" hx-disabled-elt="find button"><input type="hidden" name="rid" value="{{ rid }}">{{ sel() }}
+    {% for o in x.options %}
+      {% if o.allowed %}<button class="k pickbtn" name="bowler_id" value="{{ o.id }}">{{ o.name }} <small>{{ o.overs }}-{{ o.runs }}-{{ o.wickets }}</small></button>
+      {% else %}<button type="button" class="k pickbtn" disabled>{{ o.name }} <small>{{ o.reason }}</small></button>{% endif %}
+    {% endfor %}</form>{% endif %}
+  <button type="button" class="k u" hx-get="{{ base }}/more{{ qs }}">Back</button></div>
+
+{% elif view == 'retire' %}
+<form class="card" hx-post="{{ base }}/change/retire" hx-disabled-elt="find button">
+  <input type="hidden" name="rid" value="{{ rid }}">{{ sel() }}
+  <h2>Retire a batter</h2>
+  <label class="pick"><input type="radio" name="who" value="{{ state.striker_id }}" required><span>{{ pn(state.striker_id) }} (striker)</span></label>
+  {% if state.non_striker_id %}<label class="pick"><input type="radio" name="who" value="{{ state.non_striker_id }}" required><span>{{ pn(state.non_striker_id) }} (non-striker)</span></label>{% endif %}
+  <label class="pick"><input type="radio" name="how" value="retired_hurt" checked><span>Retired hurt (can come back later)</span></label>
+  <label class="pick"><input type="radio" name="how" value="retired_out"><span>Retired out (counts as a wicket)</span></label>
+  <button class="k w">Retire batter</button>
+  <button type="button" class="k u" hx-get="{{ base }}/more{{ qs }}">Back</button>
+</form>
+
+{% elif view == 'substitute' %}
+<form class="card" hx-post="{{ base }}/change/substitute" hx-disabled-elt="find button">
+  <input type="hidden" name="rid" value="{{ rid }}">{{ sel() }}
+  <h2>Add a substitute</h2>
+  {% for tid, tname in x.teams %}<label class="pick"><input type="radio" name="team_id" value="{{ tid }}" required><span>Joins {{ tname }}</span></label>{% endfor %}
+  <label>Existing player<select name="player_id"><option value="">Choose...</option>{% for p in x.players %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+  <p class="muted small">or create a new player:</p>
+  <div class="row"><label>First name<input name="first_name"></label><label>Last name<input name="last_name"></label></div>
+  <label class="pick"><input type="checkbox" name="confirm_duplicate" value="1"><span>Same name as an existing player? Tick to confirm it is someone else</span></label>
+  <button class="k">Add to the team</button>
+  <button type="button" class="k u" hx-get="{{ base }}/more{{ qs }}">Back</button>
+</form>
+
+{% elif view == 'break' %}
+<div class="card"><h2>Innings break</h2>
+  {% for l in x.lines %}<p><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} ({{ l.overs }} ov){% if l.super %} <span class="tag">super over</span>{% endif %}</p>{% endfor %}
+  {% if x.plan %}
+    {% if x.plan.kind == 'second' %}<p>Target: <b>{{ x.plan.target }}</b> in {{ x.plan.overs }} overs.</p>
+    {% elif x.plan.kind == 'super_over_1' %}<p><b>Scores are level.</b> Time for a super over ({{ x.plan.overs }} over).</p>
+    {% else %}<p>Super over target: <b>{{ x.plan.target }}</b></p>{% endif %}
+    <form hx-post="{{ base }}/next-innings" hx-disabled-elt="find button"><input type="hidden" name="rid" value="{{ rid }}">
+      <label>Striker<select name="striker_id" required><option value="">Choose...</option>{% for p in x.batters %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+      <label>Non-striker<select name="non_striker_id" required><option value="">Choose...</option>{% for p in x.batters %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+      <label>Opening bowler<select name="bowler_id" required><option value="">Choose...</option>{% for p in x.bowlers %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+      <button class="k">Start {{ 'second innings' if x.plan.kind == 'second' else 'super over' }}</button></form>
+  {% endif %}
+  <button type="button" class="k u" hx-post="{{ base }}/undo" hx-vals='{"rid": "{{ rid }}"}' hx-confirm="Undo the last ball of the innings?">Undo last ball</button></div>
+
+{% elif view == 'result' %}
+<div class="card"><h2>{{ m.margin_text or 'Match finished' }}</h2>
+  {% for l in x.lines %}<p><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} ({{ l.overs }} ov){% if l.super %} <span class="tag">super over</span>{% endif %}</p>{% endfor %}
+  {% if x.pom %}<p>Player of the match: <b>{{ x.pom.full_name }}</b></p>{% endif %}
+  <form hx-post="{{ base }}/pom" hx-disabled-elt="find button"><input type="hidden" name="rid" value="{{ rid }}">
+    <label>Player of the match<select name="player_id" required><option value="">Choose...</option>{% for p in x.players %}<option value="{{ p.id }}" {{ 'selected' if x.pom and x.pom.id == p.id }}>{{ p.full_name }}</option>{% endfor %}</select></label>
+    <button class="k">Save player of the match</button></form>
+  {% if is_admin %}<button type="button" class="k u" hx-post="{{ base }}/reopen" hx-confirm="Reopen this match to correct the last ball?">Reopen to correct the last ball</button>{% endif %}
+  <p><a class="btn sec" href="/score">Back to matches</a> <a href="/matches/{{ m.id }}">Match page</a></p></div>
+
+{% elif view == 'locked' %}
+<div class="card"><h2>Someone else is scoring</h2>
+  <p><b>{{ x.holder }}</b> is scoring this match (last active {{ x.idle }} s ago). Only one person can score a match at a time.</p>
+  <button type="button" class="k" hx-get="{{ base }}/screen">Try again</button>
+  {% if is_admin %}<button type="button" class="k w" hx-post="{{ base }}/takeover" hx-confirm="Take over scoring from {{ x.holder }}?">Take over</button>
+  {% else %}<p class="muted small">If they have gone, try again in a couple of minutes: an idle scorer loses the lock.</p>{% endif %}</div>
+
+{% elif view == 'closed' %}
+<div class="card"><h2>This match was cancelled</h2><p><a class="btn sec" href="/score">Back to matches</a></p></div>
+{% endif %}
+</div>

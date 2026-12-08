@@ -19,7 +19,7 @@ def _ensure_name_free(db, name, exclude_id=None):
         raise ValidationError(f'A team named "{name}" already exists.')
 
 
-def _clean(name, short_name, color):
+def clean_team(name, short_name, color):
     name = norm(name)
     if not name:
         raise ValidationError("Team name is required.")
@@ -33,7 +33,7 @@ def _clean(name, short_name, color):
 
 
 def create_team(db, name, short_name="", color="", logo_path=None, user="admin"):
-    name, short, color = _clean(name, short_name, color)
+    name, short, color = clean_team(name, short_name, color)
     _ensure_name_free(db, name)
     team = Team(name=name, short_name=short, color=color, logo_path=logo_path)
     db.add(team)
@@ -47,7 +47,7 @@ def update_team(db, team_id, name, short_name="", color="", logo_path=None, user
     team = db.get(Team, team_id)
     if not team:
         raise ValidationError("Team not found.")
-    name, short, color = _clean(name, short_name, color)
+    name, short, color = clean_team(name, short_name, color)
     _ensure_name_free(db, name, exclude_id=team.id)
     old = audit.snapshot(team)
     team.name, team.short_name, team.color = name, short, color

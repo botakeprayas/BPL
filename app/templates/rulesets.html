@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Rule sets{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>Rule sets</h1>
+<div class="fit"><a class="btn" href="/rulesets/new">New rule set</a></div></div>
+<p class="muted small">A rule set holds every tournament rule. Each match uses one. Start a new one from a preset:
+{% for key, p in presets.items() %}<a href="/rulesets/new?preset={{ key }}">{{ p.label }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+<div class="card scroll"><table>
+<tr><th>Name</th><th>Overs</th><th>Players</th><th>Bowler max</th><th>Wide / No-ball</th><th>Free hit</th><th>Super over</th><th>Points W/T/NR</th><th>Used in</th><th></th></tr>
+{% for rs, u in rows %}
+<tr><td><b>{{ rs.name }}</b></td><td>{{ rs.overs_per_innings }}</td><td>{{ rs.players_per_team }}</td>
+<td>{{ rs.max_overs_per_bowler if rs.max_overs_per_bowler is not none else 'No limit' }}</td>
+<td>{{ rs.wide_runs }} / {{ rs.noball_runs }}</td><td>{{ 'Yes' if rs.free_hit_on_noball else 'No' }}</td>
+<td>{{ 'Yes' if rs.super_over_enabled else 'No' }}</td><td>{{ rs.points_win }}/{{ rs.points_tie }}/{{ rs.points_noresult }}</td>
+<td>{{ u.total }} match{{ '' if u.total == 1 else 'es' }}{% if u.started %} <span class="tag">locked</span>{% endif %}</td>
+<td><a class="btn sec" href="/rulesets/{{ rs.id }}/edit">Edit</a>
+<form class="inline" method="post" action="/rulesets/{{ rs.id }}/duplicate"><button class="sec">Duplicate</button></form>
+{% if not u.total %}<form class="inline" method="post" action="/rulesets/{{ rs.id }}/delete" onsubmit="return confirm('Delete this rule set?')"><button class="danger">Delete</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="10" class="muted">No rule sets yet. Create one from a preset above.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

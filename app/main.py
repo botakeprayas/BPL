@@ -5,7 +5,10 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import BASE_DIR, get_settings
 from app.deps import NotAuthenticated
-from app.routers import auth, health, pages, players, seasons, teams
+from app.routers import (
+    auth, health, history, imports, match_start, matches, pages, players, public, rulesets, scoring, seasons,
+    teams,
+)
 
 settings = get_settings()
 
@@ -32,3 +35,12 @@ app.include_router(auth.router)
 app.include_router(teams.router)
 app.include_router(players.router)
 app.include_router(seasons.router)
+app.include_router(imports.router)
+app.include_router(history.router)
+app.include_router(rulesets.router)
+app.include_router(matches.router)
+app.include_router(scoring.router)  # before match_start: its /score page replaces the Phase 5 placeholder
+app.include_router(scoring.home_router)
+app.include_router(match_start.router)
+app.include_router(public.router)  # no login: live list, Match Center, QR
+app.include_router(public.ws_router)  # live-update WebSocket

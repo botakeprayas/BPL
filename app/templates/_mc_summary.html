@@ -1,0 +1,14 @@
+<div class="card">
+  {% if summary.result %}<p class="mc-result">{{ summary.result }}</p>{% endif %}
+  {% for l in summary.lines %}<p><b>{{ l.team }}</b> {{ l.runs }}/{{ l.wickets }} <span class="muted">({{ l.overs }} ov){% if l.super %} super over{% endif %}</span></p>{% endfor %}
+  {% if summary.pom %}<p>Player of the match: <b>{{ summary.pom }}</b></p>{% endif %}
+  {% if summary.toss %}<p class="muted">{{ summary.toss }}</p>{% endif %}
+  <p class="muted small">{{ summary.stage }}{% if summary.venue %} &middot; {{ summary.venue }}{% endif %}{% if summary.when %} &middot; {{ summary.when | dt }}{% endif %}</p>
+  {% for t in summary.top %}{% if t.bat or t.bowl %}<p class="small"><b>{{ t.team }}</b>{% if t.bat %} &middot; top bat {{ t.bat }}{% endif %}{% if t.bowl %} &middot; best bowler {{ t.bowl }}{% endif %}</p>{% endif %}{% endfor %}
+</div>
+{% if summary.chart.innings %}
+<div class="card"><h2 style="margin-top:0">Worm</h2><div class="chartbox"><canvas id="chart-worm"></canvas></div></div>
+<div class="card"><h2 style="margin-top:0">Run rate</h2><div class="chartbox"><canvas id="chart-rr"></canvas></div></div>
+<div class="card"><h2 style="margin-top:0">Runs per over</h2><div class="chartbox"><canvas id="chart-bars"></canvas></div></div>
+<script type="application/json" id="chart-data">{{ summary.chart | tojson }}</script>
+{% endif %}

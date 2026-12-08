@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Openers{% endblock %}
+{% block content %}
+{% include "_wizard_steps.html" %}
+<h1>Openers and first bowler</h1>
+<p class="muted">Innings 1: <b>{{ batting_team.name }}</b> bat, <b>{{ bowling_team.name }}</b> bowl.</p>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+<form method="post" action="/matches/{{ m.id }}/start/openers">
+<div class="card">
+<h2 style="margin-top:0">{{ batting_team.name }} batting</h2>
+<label>Striker<select name="striker_id" required><option value="">Choose...</option>{% for p in batters %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+<label>Non-striker<select name="non_striker_id" required><option value="">Choose...</option>{% for p in batters %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+</div>
+<div class="card">
+<h2 style="margin-top:0">{{ bowling_team.name }} bowling</h2>
+<label>Opening bowler<select name="bowler_id" required><option value="">Choose...</option>{% for p in bowlers %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+</div>
+<div class="sticky-actions">
+<button type="submit">Start match</button>
+<a class="btn sec" href="/matches/{{ m.id }}/start/toss">Back to toss</a>
+</div>
+</form>
+{% endblock %}

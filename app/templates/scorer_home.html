@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Score{% endblock %}
+{% block content %}
+<h1>Matches to score</h1>
+<div class="card scroll"><table>
+<tr><th>When</th><th>Match</th><th>Season</th><th>Status</th><th></th></tr>
+{% for m in matches %}
+{% set badge = m.status | match_badge %}
+<tr><td>{{ m.scheduled_at | dt }}</td><td><b>{{ teams[m.team_a_id] }}</b> v <b>{{ teams[m.team_b_id] }}</b></td><td class="small">{{ seasons[m.season_id] }}</td>
+<td><span class="badge b-{{ badge[1] }}">{{ badge[0] }}</span></td>
+<td>{% if m.status in ('live', 'innings_break') %}<a class="btn" href="/matches/{{ m.id }}/score">Score</a>
+{% else %}<a class="btn sec" href="/matches/{{ m.id }}/start">Start match</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No matches to score right now.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
