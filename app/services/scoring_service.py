@@ -220,6 +220,7 @@ def complete_match(db, m: Match, res, user: str) -> None:
     old = audit.snapshot(m)
     ensure_transition(m.status, "completed")
     m.status, m.result_type, m.winner_id, m.margin_text = "completed", res.result_type, res.winner_team_id, res.margin_text
+    m.is_locked = True
     db.flush()
     audit.log(db, "match", m.id, "complete", old, audit.snapshot(m), user)
 
@@ -315,18 +316,20 @@ def set_player_of_match(db, match_id: int, player_id: int, request_id: str, user
     db.commit()
 
 
-def reopen_match(db, match_id: int, user: str) -> None:
+def reopen_match(db, match_id: int, user: str, reason: str | None = None) -> None:
     """ADMIN override: reopen a completed match so its last ball can be corrected. This is the one place a
     completed match goes back to live; it is audit logged."""
     m = start_service.get_match(db, match_id)
     if m.status != "completed":
         raise ValidationError("Only a completed match can be reopened.")
+    reason = reason or "Admin reopened the match for correction"
     inn = db.scalars(select(Innings).where(Innings.match_id == m.id).order_by(Innings.innings_no.desc())).first()
     old = audit.snapshot(m)
     m.status, m.result_type, m.winner_id, m.margin_text, m.player_of_match_id = "live", None, None, None, None
+    m.is_locked = False
     inn.status = "in_progress"
     db.flush()
-    audit.log(db, "match", m.id, "reopen", old, audit.snapshot(m), user)
+    audit.log(db, "match", m.id, "reopen", old, {**audit.snapshot(m), "reason": reason}, user)
     db.commit()
 
 

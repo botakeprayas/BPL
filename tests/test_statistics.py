@@ -7,10 +7,7 @@ from app.models import (
     Match,
     TeamMembership,
 )
-from app.services import career_stats, statistics
-from app.services import fixture_service
-from app.services import match_service
-from app.services import ruleset_service
+from app.services import statistics
 from app.services.errors import ValidationError
 from tests.test_models import (
     make_match_context,

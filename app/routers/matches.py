@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from app import services
 from app.db import get_db
 from app.deps import flash, int_or_none, redirect, require_admin
-from app.models import Match, RuleSet, Season, Team
-from app.services import ValidationError, fixture_service, match_service
+from app.models import Ball, Innings, Match, MatchPlayer, Player, RuleSet, ScorerAssignment, Season, Team
+from app.services import ValidationError, corrections, fixture_service, match_service, scorer_assignment
 from app.services import ruleset_service as ruleset_rules
 from app.templating import templates
 
@@ -150,6 +150,9 @@ def detail(match_id: int, request: Request, db: Session = Depends(get_db)):
         "history": match_service.match_history(db, m.id), "page_title": f"Match #{m.id}",
         "rule_rows": _rule_rows(db.get(RuleSet, m.ruleset_id)),
         "when_value": m.scheduled_at.strftime("%Y-%m-%dT%H:%M") if m.scheduled_at else "",
+        "scorer_assignments": db.scalars(
+            select(ScorerAssignment).where(ScorerAssignment.match_id == match_id)
+        ).all(),
     })
 
 
@@ -214,3 +217,192 @@ def reinstate(match_id: int, request: Request, db: Session = Depends(get_db)):
     except ValidationError as e:
         flash(request, str(e), "err")
     return redirect(f"/matches/{match_id}")
+
+
+@router.post("/{match_id}/scorer-assignment")
+async def assign_scorer(match_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        scorer_assignment.assign(
+            db,
+            match_id,
+            form.get("scorer_id", ""),
+            form.get("scorer_label", ""),
+        )
+        flash(request, "Scorer assigned.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}")
+
+
+@router.post("/{match_id}/scorer-assignment/remove")
+async def remove_scorer(match_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    scorer_assignment.remove(db, match_id, form.get("scorer_id", ""))
+    flash(request, "Scorer assignment removed.")
+    return redirect(f"/matches/{match_id}")
+
+
+@router.get("/{match_id}/corrections")
+def corrections_page(match_id: int, request: Request, db: Session = Depends(get_db)):
+    m = db.get(Match, match_id)
+    if not m:
+        flash(request, "Match not found.", "err")
+        return redirect("/matches")
+    innings = db.scalars(select(Innings).where(Innings.match_id == match_id).order_by(Innings.innings_no)).all()
+    balls = {
+        inn.id: db.scalars(select(Ball).where(Ball.innings_id == inn.id).order_by(Ball.seq_no)).all()
+        for inn in innings
+    }
+    players = db.scalars(select(Player).order_by(Player.first_name, Player.last_name)).all()
+    return templates.TemplateResponse(request, "match_corrections.html", {
+        "m": m,
+        "team_a": db.get(Team, m.team_a_id),
+        "team_b": db.get(Team, m.team_b_id),
+        "innings": innings,
+        "balls": balls,
+        "players": players,
+        "match_players": db.scalars(select(MatchPlayer).where(
+            MatchPlayer.match_id == match_id,
+            MatchPlayer.is_playing.is_(True),
+        )).all(),
+        "history": corrections.correction_history(db, match_id),
+        "page_title": f"Corrections - match #{match_id}",
+    })
+
+
+@router.get("/{match_id}/history")
+def version_history(match_id: int, request: Request, db: Session = Depends(get_db)):
+    m = db.get(Match, match_id)
+    if not m:
+        flash(request, "Match not found.", "err")
+        return redirect("/matches")
+    return templates.TemplateResponse(request, "match_history.html", {
+        "m": m,
+        "team_a": db.get(Team, m.team_a_id),
+        "team_b": db.get(Team, m.team_b_id),
+        "history": corrections.correction_history(db, match_id),
+        "page_title": f"Version history - match #{match_id}",
+    })
+
+
+@router.post("/{match_id}/corrections/unlock")
+def unlock(match_id: int, request: Request, reason: str = "", db: Session = Depends(get_db)):
+    try:
+        corrections.unlock_match(db, match_id, reason)
+        flash(request, "Match unlocked for corrections.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+@router.post("/{match_id}/corrections/lock")
+def lock(match_id: int, request: Request, reason: str = "", db: Session = Depends(get_db)):
+    try:
+        corrections.lock_match(db, match_id, reason)
+        flash(request, "Match recomputed and locked.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+def _form_int(form, field):
+    text = form.get(field)
+    if text in (None, ""):
+        return None
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        raise ValidationError(f"{field.replace('_', ' ').title()} must be a whole number.")
+
+
+@router.post("/{match_id}/corrections/balls/{ball_id}/edit")
+async def edit_ball(match_id: int, ball_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        values = {
+            "over_no": _form_int(form, "over_no"),
+            "ball_in_over": _form_int(form, "ball_in_over"),
+            "legal_ball_flag": form.get("legal_ball_flag") == "1",
+            "striker_id": _form_int(form, "striker_id"),
+            "non_striker_id": _form_int(form, "non_striker_id"),
+            "bowler_id": _form_int(form, "bowler_id"),
+            "runs_off_bat": _form_int(form, "runs_off_bat") or 0,
+            "extra_type": form.get("extra_type") or "none",
+            "extra_runs": _form_int(form, "extra_runs") or 0,
+            "wicket_type": form.get("wicket_type") or None,
+            "player_out_id": _form_int(form, "player_out_id"),
+            "fielder_id": _form_int(form, "fielder_id"),
+            "is_free_hit": form.get("is_free_hit") == "1",
+        }
+        corrections.edit_ball(db, match_id, ball_id, values, form.get("reason", ""), "Admin")
+        flash(request, "Ball corrected and totals recomputed.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+@router.post("/{match_id}/corrections/balls/insert")
+async def insert_ball(match_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        values = {
+            "over_no": _form_int(form, "over_no") or 0,
+            "ball_in_over": _form_int(form, "ball_in_over") or 0,
+            "legal_ball_flag": form.get("legal_ball_flag") == "1",
+            "striker_id": _form_int(form, "striker_id"),
+            "non_striker_id": _form_int(form, "non_striker_id"),
+            "bowler_id": _form_int(form, "bowler_id"),
+            "runs_off_bat": _form_int(form, "runs_off_bat") or 0,
+            "extra_type": form.get("extra_type") or "none",
+            "extra_runs": _form_int(form, "extra_runs") or 0,
+            "wicket_type": form.get("wicket_type") or None,
+            "player_out_id": _form_int(form, "player_out_id"),
+            "fielder_id": _form_int(form, "fielder_id"),
+            "is_free_hit": form.get("is_free_hit") == "1",
+        }
+        innings_id = _form_int(form, "innings_id")
+        position = _form_int(form, "position") or 1
+        corrections.insert_ball(db, match_id, innings_id or 0, position, values,
+                                form.get("reason", ""), "Admin")
+        flash(request, "Ball inserted and totals recomputed.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+@router.post("/{match_id}/corrections/balls/{ball_id}/delete")
+async def delete_ball(match_id: int, ball_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        corrections.delete_ball(db, match_id, ball_id, form.get("reason", ""), "Admin")
+        flash(request, "Ball deleted and totals recomputed.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+@router.post("/{match_id}/corrections/xi")
+async def correct_xi(match_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        team_id = _form_int(form, "team_id")
+        player_ids = [int(pid) for pid in form.getlist("player_ids") if pid.isdigit()]
+        corrections.correct_playing_xi(db, match_id, team_id or 0, player_ids,
+                                       form.get("reason", ""), "Admin")
+        flash(request, "Playing XI corrected.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")
+
+
+@router.post("/{match_id}/corrections/toss")
+async def correct_toss(match_id: int, request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        corrections.correct_toss(db, match_id, _form_int(form, "winner_id") or 0,
+                                 form.get("decision", ""), form.get("reason", ""), "Admin")
+        flash(request, "Toss corrected.")
+    except ValidationError as e:
+        flash(request, str(e), "err")
+    return redirect(f"/matches/{match_id}/corrections")

@@ -189,6 +189,9 @@
   {% if is_admin %}<button type="button" class="k w" hx-post="{{ base }}/takeover" hx-confirm="Take over scoring from {{ x.holder }}?">Take over</button>
   {% else %}<p class="muted small">If they have gone, try again in a couple of minutes: an idle scorer loses the lock.</p>{% endif %}</div>
 
+{% elif view == 'not_assigned' %}
+<div class="card"><h2>Scorer assignment required</h2><p>{{ error or 'This match is assigned to another scorer.' }}</p>
+<p><a class="btn sec" href="/score">Back to score matches</a></p></div>
 {% elif view == 'closed' %}
 <div class="card"><h2>This match was cancelled</h2><p><a class="btn sec" href="/score">Back to matches</a></p></div>
 {% endif %}

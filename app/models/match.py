@@ -47,6 +47,7 @@ class Match(Base):
     player_of_match_id: Mapped[int | None] = mapped_column(ForeignKey("players.id", ondelete="RESTRICT"))
     group_name: Mapped[str | None] = mapped_column(String(30))  # e.g. "A" for group-stage fixtures
     round_no: Mapped[int | None]  # round within the fixture list (round robin: 1, 2, 3...)
+    is_locked: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
 class MatchPlayer(Base):
@@ -67,3 +68,19 @@ class MatchPlayer(Base):
     batting_order: Mapped[int | None]
     is_substitute: Mapped[bool] = mapped_column(Boolean, default=False)
     is_playing: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ScorerAssignment(Base):
+    """Optional per-match scorer restriction. An unassigned match keeps legacy open scoring."""
+
+    __tablename__ = "scorer_assignments"
+    __table_args__ = (
+        UniqueConstraint("match_id", "scorer_id", name="uq_scorer_assignment_match_scorer"),
+        Index("ix_scorer_assignments_match", "match_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    match_id: Mapped[int] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"))
+    scorer_id: Mapped[str] = mapped_column(String(64))
+    scorer_label: Mapped[str] = mapped_column(String(100))
+    assigned_by: Mapped[str] = mapped_column(String(100), default="admin")

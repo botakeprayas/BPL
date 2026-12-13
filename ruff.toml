@@ -8,14 +8,18 @@ extend-exclude = ["alembic/versions"]
 select = ["E4", "E7", "E9", "F", "I", "C4", "SIM", "RUF"]
 ignore = [
     "RUF001", "RUF002", "RUF003",  # typographic characters in comments and text are fine
-    "RUF005", "RUF012", "RUF015", "RUF059",  # style preferences (a + [b], class attributes, [0] slices, unused unpacked names)
+    "RUF005", "RUF012", "RUF015", "RUF059",  # style preferences
+    "RUF022", "RUF100",            # unsorted __all__ lists, unused noqa comments
     "SIM102", "SIM108", "SIM117",  # style suggestions about nested ifs and with blocks
-    "C408",                        # dict(a=1) is fine
+    "C408", "C420",                # dict(a=1) and {k: True for ...} are fine
     "E731", "E741",                # short lambdas and a variable named l are fine
 ]
 
 [lint.per-file-ignores]
-"tests/**" = ["F841"]  # a test may keep a result it does not check
+"tests/**" = ["F841"]                  # a test may keep a result it does not check
+"scripts/**" = ["E402", "I001"]        # scripts add the project folder to sys.path before importing it
+"app/services/__init__.py" = ["I001"]  # import order here matters (circular imports): do not auto-sort
+"app/models/__init__.py" = ["I001"]
 
 [lint.isort]
 known-third-party = ["alembic"]  # your folder named alembic/ is not the library; sort it with the other libraries

@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     admin_pin: str = DEFAULT_ADMIN_PIN
     secret_key: str = DEFAULT_SECRET_KEY
     scorer_pin: str = ""  # PIN for the scorer role (can score, cannot use the admin pages). Empty = no scorer login
+    viewer_pin: str = ""  # optional PIN for the viewer role
+    admin_password_hash: str = ""
+    scorer_password_hash: str = ""
+    viewer_password_hash: str = ""
+    csrf_enabled: bool | None = None
+    log_level: str = "INFO"
+    backup_dir: str = "var/backups"
     scorer_lock_seconds: int = 120  # a scorer who is idle this long loses the match lock
     public_base_url: str = ""  # e.g. http://192.168.1.20:8000 or https://bpl.example.com: used for share links + QR codes
     public_rate_limit_per_minute: int = 300  # requests per IP per minute on the public pages (a ground's wifi shares one IP)
@@ -42,6 +49,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _no_default_secrets_outside_dev(self) -> Self:
+        if self.csrf_enabled is None:
+            self.csrf_enabled = self.environment.lower() != "dev"
         if self.environment.lower() != "dev" and (
             self.admin_pin == DEFAULT_ADMIN_PIN or self.secret_key == DEFAULT_SECRET_KEY
         ):

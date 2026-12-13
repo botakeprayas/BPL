@@ -5,7 +5,7 @@ from app.models.base import Base
 from app.models.external_ref import ExternalRef
 from app.models.historical import HistoricalMatchSummary, HistoricalPlayerStat
 from app.models.innings import Innings
-from app.models.match import Match, MatchPlayer
+from app.models.match import Match, MatchPlayer, ScorerAssignment
 from app.models.membership import TeamMembership
 from app.models.player import Player
 from app.models.ruleset import RuleSet
@@ -27,6 +27,7 @@ __all__ = [
     "RuleSet",
     "ScorerLock",
     "ScoringRequest",
+    "ScorerAssignment",
     "Season",
     "Team",
     "TeamMembership",

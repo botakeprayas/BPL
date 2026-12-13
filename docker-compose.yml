@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bpl}
+      POSTGRES_USER: ${POSTGRES_USER:-bpl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bpl} -d ${POSTGRES_DB:-bpl}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-dev}
+      SECRET_KEY: ${SECRET_KEY:-change-this-in-production}
+      ADMIN_PIN: ${ADMIN_PIN:-1234}
+      SCORER_PIN: ${SCORER_PIN:-}
+      VIEWER_PIN: ${VIEWER_PIN:-}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bpl}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-bpl}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      CSRF_ENABLED: ${CSRF_ENABLED:-true}
+      BACKUP_DIR: /app/var/backups
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - app_uploads:/app/app/static/uploads
+      - app_backups:/app/var/backups
+    restart: unless-stopped
+
+  backup:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: dev
+      SECRET_KEY: ${SECRET_KEY:-change-this-in-production}
+      ADMIN_PIN: ${ADMIN_PIN:-1234}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bpl}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-bpl}
+      BACKUP_DIR: /app/var/backups
+    volumes:
+      - app_backups:/app/var/backups
+    entrypoint: ["python", "scripts/backup_db.py", "--daily", "--keep", "14"]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  app_uploads:
+  app_backups:

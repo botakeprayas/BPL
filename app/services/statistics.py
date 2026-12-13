@@ -5,10 +5,10 @@ there is no live data). Results are recomputed rather than stored as edited tota
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import cmp_to_key
 import threading
 import time
+from dataclasses import dataclass
+from functools import cmp_to_key
 
 from sqlalchemy import func, select
 
@@ -18,7 +18,6 @@ from app.models import (
     HistoricalPlayerStat,
     Innings,
     Match,
-    MatchPlayer,
     Player,
     RuleSet,
     Season,

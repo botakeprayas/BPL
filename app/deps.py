@@ -1,4 +1,5 @@
 import hmac
+import secrets
 import uuid
 from datetime import date
 
@@ -33,6 +34,31 @@ def scorer_identity(request: Request) -> tuple[str, str]:
 
 def pin_ok(given: str, expected: str) -> bool:
     return hmac.compare_digest((given or "").encode(), expected.encode())
+
+
+def password_ok(given: str, encoded_hash: str) -> bool:
+    """Verify an Argon2 password hash. Empty hashes fall back to PIN login."""
+    if not given or not encoded_hash:
+        return False
+    try:
+        from argon2 import PasswordHasher
+        PasswordHasher().verify(encoded_hash, given)
+        return True
+    except Exception:
+        return False
+
+
+def require_viewer(request: Request):
+    if not (request.session.get("admin") or request.session.get("role") in ("scorer", "viewer")):
+        raise NotAuthenticated()
+
+
+def csrf_token(request: Request) -> str:
+    token = request.session.get("_csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        request.session["_csrf"] = token
+    return token
 
 
 def flash(request: Request, msg: str, kind: str = "ok"):

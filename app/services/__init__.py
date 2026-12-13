@@ -28,6 +28,8 @@ from app.services.season_service import (
 )
 from app.services.team_service import DEFAULT_COLOR, create_team, list_teams, set_team_active, update_team
 from app.services import statistics
+from app.services import corrections
+from app.services import scorer_assignment
 
 __all__ = [
     "BATTING_LABELS", "BOWLING_LABELS", "DEFAULT_COLOR", "ROLE_LABELS", "SEASON_STATUSES",
@@ -36,5 +38,5 @@ __all__ = [
     "current_teams", "find_duplicate_players", "list_players", "list_seasons", "list_teams",
     "player_history", "season_roster", "set_player_active", "set_roles", "set_season_status",
     "set_team_active", "set_tie_breakers", "transfer_player", "update_player", "update_team",
-    "statistics",
+    "statistics", "corrections", "scorer_assignment",
 ]

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Version history{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center">
+<h1>Version history</h1>
+<div class="fit"><a class="btn sec" href="/matches/{{ m.id }}">Back to match</a></div>
+</div>
+<p class="muted">{{ team_a.name }} v {{ team_b.name }}</p>
+<div class="card scroll"><table>
+<tr><th>When</th><th>Entity</th><th>Action</th><th>By</th><th>Reason</th><th>Changes</th></tr>
+{% for h in history %}
+<tr><td class="small">{{ h.when.strftime('%d %b %Y %H:%M') if h.when else '-' }}</td>
+<td>{{ h.entity }} #{{ h.entity_id }}</td><td><b>{{ h.action }}</b></td><td>{{ h.user or '-' }}</td>
+<td>{{ h.reason or '-' }}</td>
+<td class="small">
+{% for field, old in h.old.items() %}
+{% if h.new.get(field) != old %}<div>{{ field }}: {{ old if old is not none else '-' }} &rarr; {{ h.new.get(field) if h.new.get(field) is not none else '-' }}</div>{% endif %}
+{% endfor %}
+</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No correction history yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

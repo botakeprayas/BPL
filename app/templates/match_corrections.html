@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% block title %}Match corrections{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center">
+<h1>Corrections: {{ team_a.name }} v {{ team_b.name }}</h1>
+<div class="fit"><a class="btn sec" href="/matches/{{ m.id }}">Back</a></div>
+</div>
+
+<div class="card">
+<b>Status:</b> {{ 'Locked' if m.is_locked else 'Unlocked' }}
+{% if m.status == 'completed' and m.is_locked %}
+<form class="inline" method="post" action="/matches/{{ m.id }}/corrections/unlock">
+<label>Unlock reason <input name="reason" required minlength="3" maxlength="200"></label>
+<button>Unlock match</button></form>
+{% elif m.status == 'completed' %}
+<form class="inline" method="post" action="/matches/{{ m.id }}/corrections/lock">
+<label>Lock reason <input name="reason" required minlength="3" maxlength="200"></label>
+<button>Recompute and lock</button></form>
+{% endif %}
+</div>
+
+{% if m.status == 'completed' and m.is_locked %}
+<div class="flash warn">Unlock this completed match before editing its data.</div>
+{% else %}
+<h2>Toss</h2>
+<form class="card row" method="post" action="/matches/{{ m.id }}/corrections/toss">
+<label>Winner<select name="winner_id"><option value="{{ team_a.id }}">{{ team_a.name }}</option><option value="{{ team_b.id }}">{{ team_b.name }}</option></select></label>
+<label>Decision<select name="decision"><option value="bat">Bat</option><option value="field">Field</option></select></label>
+<label>Reason<input name="reason" required minlength="3" maxlength="200"></label>
+<div class="fit" style="margin-bottom:10px"><button>Correct toss</button></div></form>
+
+<h2>Playing XI</h2>
+<form class="card row" method="post" action="/matches/{{ m.id }}/corrections/xi">
+<label>Team<select name="team_id"><option value="{{ team_a.id }}">{{ team_a.name }}</option><option value="{{ team_b.id }}">{{ team_b.name }}</option></select></label>
+<label>Players
+<select name="player_ids" multiple size="8">{% for p in players %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select>
+<span class="muted small">Select exactly the configured players-per-team count.</span></label>
+<label>Reason<input name="reason" required minlength="3" maxlength="200"></label>
+<div class="fit" style="margin-bottom:10px"><button>Correct playing XI</button></div></form>
+
+<h2>Insert ball</h2>
+<form class="card row" method="post" action="/matches/{{ m.id }}/corrections/balls/insert">
+<label>Innings<select name="innings_id">{% for inn in innings %}<option value="{{ inn.id }}">Innings {{ inn.innings_no }}</option>{% endfor %}</select></label>
+<label>Position<input name="position" type="number" min="1" value="1" required></label>
+<label>Striker<select name="striker_id">{% for p in players %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+<label>Bowler<select name="bowler_id">{% for p in players %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>
+<label>Runs off bat<input name="runs_off_bat" type="number" min="0" value="0"></label>
+<label>Extra<select name="extra_type"><option>none</option><option>wide</option><option>noball</option><option>bye</option><option>legbye</option><option>penalty</option></select></label>
+<label>Extra runs<input name="extra_runs" type="number" min="0" value="0"></label>
+<label>Reason<input name="reason" required minlength="3" maxlength="200"></label>
+<label><input type="checkbox" name="legal_ball_flag" value="1" checked> Legal ball</label>
+<div class="fit" style="margin-bottom:10px"><button>Insert</button></div></form>
+
+<h2>Ball corrections</h2>
+{% for inn in innings %}
+<div class="card scroll"><h3>Innings {{ inn.innings_no }}</h3><table>
+<tr><th>Seq</th><th>Runs</th><th>Extra</th><th>Striker</th><th>Bowler</th><th>Wicket</th><th>Status</th><th>Actions</th></tr>
+{% for b in balls[inn.id] %}
+<tr><td>{{ b.seq_no }}</td><td>{{ b.runs_off_bat }}</td><td>{{ b.extra_type }} {{ b.extra_runs }}</td>
+<td>{{ b.striker_id }}</td><td>{{ b.bowler_id }}</td><td>{{ b.wicket_type or '-' }}</td>
+<td>{{ 'Deleted' if b.is_deleted else 'Active' }}</td>
+<td>
+{% if not b.is_deleted %}
+<form class="inline" method="post" action="/matches/{{ m.id }}/corrections/balls/{{ b.id }}/edit">
+<input name="runs_off_bat" type="number" min="0" value="{{ b.runs_off_bat }}" style="width:70px">
+<input name="extra_type" value="{{ b.extra_type }}" style="width:80px">
+<input name="extra_runs" type="number" min="0" value="{{ b.extra_runs }}" style="width:70px">
+<input name="striker_id" type="hidden" value="{{ b.striker_id }}"><input name="bowler_id" type="hidden" value="{{ b.bowler_id }}">
+<input name="over_no" type="hidden" value="{{ b.over_no }}"><input name="ball_in_over" type="hidden" value="{{ b.ball_in_over }}">
+<input name="legal_ball_flag" type="hidden" value="{{ '1' if b.legal_ball_flag else '0' }}">
+<input name="non_striker_id" type="hidden" value="{{ b.non_striker_id or '' }}"><input name="wicket_type" type="hidden" value="{{ b.wicket_type or '' }}">
+<input name="player_out_id" type="hidden" value="{{ b.player_out_id or '' }}"><input name="fielder_id" type="hidden" value="{{ b.fielder_id or '' }}">
+<input name="reason" required minlength="3" maxlength="200" placeholder="Reason">
+<button>Change</button></form>
+<form class="inline" method="post" action="/matches/{{ m.id }}/corrections/balls/{{ b.id }}/delete" onsubmit="return confirm('Delete this ball?')">
+<input name="reason" required minlength="3" maxlength="200" placeholder="Reason"><button class="danger">Delete</button></form>
+{% endif %}
+</td></tr>
+{% endfor %}
+</table></div>
+{% endfor %}
+{% endif %}
+
+<h2>Correction audit</h2>
+<p><a class="btn sec" href="/matches/{{ m.id }}/history">Open version history</a></p>
+{% endblock %}

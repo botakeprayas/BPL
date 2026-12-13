@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Admin operations{% endblock %}
+{% block content %}
+<h1>Admin operations</h1>
+
+<h2>Data exports</h2>
+<div class="row">
+<div class="card fit"><h3>Players</h3><a class="btn" href="/admin/exports/players?format=xlsx">Excel</a> <a class="btn sec" href="/admin/exports/players?format=csv">CSV</a></div>
+<div class="card fit"><h3>Matches</h3><a class="btn" href="/admin/exports/matches?format=xlsx">Excel</a> <a class="btn sec" href="/admin/exports/matches?format=csv">CSV</a></div>
+<div class="card fit"><h3>Balls</h3><a class="btn" href="/admin/exports/balls?format=xlsx">Excel</a> <a class="btn sec" href="/admin/exports/balls?format=csv">CSV</a></div>
+</div>
+
+<h2>Database backup</h2>
+<div class="card">
+<p>Daily backups are stored in <code>{{ backup_dir }}</code> when the daily backup script or Docker backup service is running.</p>
+<p><a class="btn" href="/admin/backup/download">Download backup</a></p>
+<h3>Restore</h3>
+<p>SQLite:</p>
+<pre><code>python scripts/restore_db.py --sqlite backup-file.db</code></pre>
+<p>PostgreSQL:</p>
+<pre><code>python scripts/restore_db.py --postgresql backup-file.dump</code></pre>
+<p class="muted small">Stop the app, verify the backup, restore to a disposable database first, then restart the app and run <code>alembic upgrade head</code>.</p>
+</div>
+{% endblock %}

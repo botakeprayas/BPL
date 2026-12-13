@@ -11,7 +11,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.deps import redirect, require_scorer, scorer_identity
 from app.models import Match, Player, Season, Team
-from app.services import ValidationError, scorer_lock, scoring_service, start_service
+from app.services import ValidationError, scorer_assignment, scorer_lock, scoring_service, start_service
 from app.services.scoring_engine import Delivery, ScoringError
 from app.templating import templates
 
@@ -98,7 +98,18 @@ def _screen(request, db, match_id, *, view=None, nb=None, bw=None, error=None, n
     m = ctx.match
     if ctx.innings is None or m.status in ("scheduled", "toss"):
         return redirect(f"/matches/{m.id}/start")
+    st = ctx.state
     owner, label = scorer_identity(request)
+    if not scorer_assignment.is_allowed(db, m.id, owner, _is_admin(request)):
+        return templates.TemplateResponse(
+            request,
+            "_scorer.html" if request.headers.get("HX-Request") else "score.html",
+            {"m": m, "state": st, "innings": ctx.innings, "names": ctx.names,
+             "team_names": ctx.team_names, "rules": ctx.rules, "view": "not_assigned",
+             "x": {}, "error": "This match is assigned to another scorer.", "notice": None,
+             "rid": uuid.uuid4().hex, "nb": None, "bw": None,
+             "is_admin": _is_admin(request), "page_title": "Scoring"},
+        )
     lock = scorer_lock.acquire(db, m.id, owner, label, ttl=get_settings().scorer_lock_seconds)
     db.commit()
     st = ctx.state
@@ -129,6 +140,8 @@ def _run(request, db, match_id, action, *, nb=None, bw=None, back_view=None, bac
         ctx = scoring_service.load(db, match_id)
     except ValidationError:
         return redirect("/score")
+    if not scorer_assignment.is_allowed(db, ctx.match.id, owner, _is_admin(request)):
+        return _screen(request, db, match_id, error="This match is assigned to another scorer.")
     lock = scorer_lock.acquire(db, ctx.match.id, owner, label, ttl=get_settings().scorer_lock_seconds)
     error = notice = None
     if lock.ok:
@@ -330,12 +343,14 @@ def takeover(match_id: int, request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/reopen")
-def reopen(match_id: int, request: Request, db: Session = Depends(get_db)):
+async def reopen(match_id: int, request: Request, db: Session = Depends(get_db)):
     if not _is_admin(request):
         return _screen(request, db, match_id, error="Only an admin can reopen a completed match.")
     owner, label = scorer_identity(request)
     try:
-        scoring_service.reopen_match(db, match_id, label)
+        form = await request.form()
+        reason = form.get("reason") or None
+        scoring_service.reopen_match(db, match_id, label, reason)
     except ERRORS as e:
         db.rollback()
         return _screen(request, db, match_id, error=str(e))
