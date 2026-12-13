@@ -23,3 +23,6 @@ class Season(Base):
     start_date: Mapped[date | None] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default=SeasonStatus.UPCOMING.value)
+    tie_breaker_order: Mapped[str] = mapped_column(
+        String(100), default="nrr,head_to_head,wins", server_default="nrr,head_to_head,wins"
+    )

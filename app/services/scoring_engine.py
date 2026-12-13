@@ -547,7 +547,7 @@ class _Replay:
         if b.legal_ball_flag and self.over_legal == 6:
             self.over_open, self.last_over_bowler = False, self.bowler
             over.complete = True
-            if self.over_charged == 0:
+            if self.over_charged == 0 and not self.over_split:
                 bowler.maidens += 1
                 over.maiden = True
             if not self.alone:
@@ -622,6 +622,39 @@ def validate_delivery(state: InningsState, d: Delivery) -> list[str]:
         return ["The innings is over."]
     rules, info, errs = state.rules, state.info, []
     et, wt = d.extra_type, d.wicket_type
+    if d.swap_batters or d.replace_bowler_id is not None:
+        if d.swap_batters and d.replace_bowler_id is not None:
+            errs.append("Swap batters and replace bowler are one change at a time.")
+        if d.runs_off_bat or d.extra_type != "none" or d.extra_runs or d.wicket_type is not None or d.player_out_id is not None or d.fielder_id is not None:
+            errs.append("A mid-innings change cannot carry runs, extras, or a wicket.")
+        if d.new_batter_id is not None:
+            errs.append("A mid-innings change cannot carry a new batter.")
+        if d.swap_batters:
+            if state.needs_new_batter:
+                errs.append("Choose the new batter first.")
+            elif state.striker_id is None or state.non_striker_id is None:
+                errs.append("There are not two batters at the crease to swap ends.")
+            elif state.bowler_id is None and state.last_over_bowler_id is None and info.opening_bowler_id is None:
+                errs.append("No bowler yet: score a ball before swapping the batters.")
+        else:
+            bid = d.replace_bowler_id
+            if state.bowler_id is None:
+                errs.append("A bowler can only be replaced in the middle of an over.")
+            elif bid is None:
+                errs.append("Choose the replacement bowler.")
+            else:
+                if bid == state.bowler_id:
+                    errs.append("The replacement bowler is already bowling.")
+                if info.bowling_xi and bid not in info.bowling_xi:
+                    errs.append("The replacement bowler is not in the bowling XI.")
+                if bid == state.last_over_bowler_id:
+                    errs.append("The replacement bowler bowled two in a row.")
+                if rules.max_overs_per_bowler is not None:
+                    bowler = state.bowlers.get(bid)
+                    if bowler is not None and bowler.overs_started >= rules.max_overs_per_bowler:
+                        errs.append("The replacement bowler has already bowled the maximum "
+                                    f"{rules.max_overs_per_bowler} over(s).")
+        return errs
     if et not in EXTRA_TYPES:
         return [f"Unknown extra type '{et}'."]
     if wt is not None and wt not in WICKET_TYPES:
@@ -751,6 +784,8 @@ def apply_ball(state: InningsState, d: Delivery, next_seq: int | None = None):
         raise ScoringError(" ".join(errs))
     info, rules = state.info, state.rules
     seq = next_seq if next_seq is not None else (state.balls[-1].seq_no + 1 if state.balls else 1)
+    if d.swap_batters or d.replace_bowler_id is not None:
+        return _apply_change(state, d, seq)
     s, n = state.striker_id, state.non_striker_id
     wt, et = d.wicket_type, d.extra_type
     dead = et == "penalty" or wt in DEAD_WICKETS

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Leaderboards{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>Leaderboards</h1>
+<form class="fit row" method="get" action="/leaderboards">
+<select name="season_id" onchange="this.form.submit()">{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if s.id == season.id }}>{{ s.name }}</option>{% endfor %}</select>
+<label>Min balls<input name="min_balls" type="number" min="0" value="{{ min_balls }}" style="width:90px"></label>
+<label>Min overs<input name="min_overs" type="number" min="0" step="0.1" value="{{ min_overs }}" style="width:90px"></label>
+<button class="fit">Apply</button></form></div>
+<div class="row">
+<div class="card fit"><h2>Orange Cap</h2><ol>{% for x in orange %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.runs }}</li>{% else %}<li class="muted">No data</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>Purple Cap</h2><ol>{% for x in purple %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.wickets }}</li>{% else %}<li class="muted">No data</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>MVP</h2><ol>{% for x in mvp %}<li><b>{{ x.player.full_name }}</b> - {{ x.points }}</li>{% else %}<li class="muted">No data</li>{% endfor %}</ol></div>
+</div>
+<div class="row">
+<div class="card fit"><h2>Most fours</h2><ol>{% for x in fours %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.fours }}</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>Most sixes</h2><ol>{% for x in sixes %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.sixes }}</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>Highest scores</h2><ol>{% for x in highest %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.highest_score }}</li>{% endfor %}</ol></div>
+</div>
+<div class="row">
+<div class="card fit"><h2>Best strike rate (min {{ min_balls }} balls)</h2><ol>{% for x in strike %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.strike_rate }}</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>Best economy (min {{ min_overs }} overs)</h2><ol>{% for x in economy %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.economy }}</li>{% endfor %}</ol></div>
+<div class="card fit"><h2>Best bowling figures</h2><ol>{% for x in figures %}<li><b>{{ x.player.full_name }}</b> - {{ x.wickets }}/{{ x.runs }} ({{ x.overs }})</li>{% endfor %}</ol></div>
+</div>
+{% endblock %}

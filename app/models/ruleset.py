@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, String, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -41,3 +41,8 @@ class RuleSet(Base):
     points_win: Mapped[int]
     points_tie: Mapped[int]
     points_noresult: Mapped[int]
+    mvp_run_points: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    mvp_wicket_points: Mapped[int] = mapped_column(Integer, default=20, server_default="20")
+    mvp_four_points: Mapped[int] = mapped_column(Integer, default=5, server_default="5")
+    mvp_six_points: Mapped[int] = mapped_column(Integer, default=10, server_default="10")
+    mvp_pom_points: Mapped[int] = mapped_column(Integer, default=25, server_default="25")

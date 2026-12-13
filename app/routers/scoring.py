@@ -11,7 +11,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.deps import redirect, require_scorer, scorer_identity
 from app.models import Match, Player, Season, Team
-from app.services import ValidationError, match_control, scorer_lock, scoring_service, start_service
+from app.services import ValidationError, scorer_lock, scoring_service, start_service
 from app.services.scoring_engine import Delivery, ScoringError
 from app.templating import templates
 

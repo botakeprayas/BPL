@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from app import services
 from app.config import get_settings
-from app.models import Innings, Match
+from app.models import Innings
 from app.services import match_service
 from app.services import ruleset_service as rules
 

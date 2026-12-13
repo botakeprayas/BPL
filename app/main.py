@@ -6,7 +6,19 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import BASE_DIR, get_settings
 from app.deps import NotAuthenticated
 from app.routers import (
-    auth, health, history, imports, match_start, matches, pages, players, public, rulesets, scoring, seasons,
+    auth,
+    health,
+    history,
+    imports,
+    match_start,
+    matches,
+    pages,
+    players,
+    public,
+    rulesets,
+    scoring,
+    seasons,
+    statistics,
     teams,
 )
 
@@ -44,3 +56,4 @@ app.include_router(scoring.home_router)
 app.include_router(match_start.router)
 app.include_router(public.router)  # no login: live list, Match Center, QR
 app.include_router(public.ws_router)  # live-update WebSocket
+app.include_router(statistics.router)

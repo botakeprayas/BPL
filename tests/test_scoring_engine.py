@@ -4,8 +4,18 @@ from types import SimpleNamespace
 import pytest
 
 from app.services.scoring_engine import (
-    BallEvent, Delivery, InningsInfo, Rules, ScoringError, apply_ball, compute_state, match_result,
-    max_wickets, scorecard_text, undo_last_ball, validate_delivery,
+    BallEvent,
+    Delivery,
+    InningsInfo,
+    Rules,
+    ScoringError,
+    apply_ball,
+    compute_state,
+    match_result,
+    max_wickets,
+    scorecard_text,
+    undo_last_ball,
+    validate_delivery,
 )
 
 BAT, BOWL = (1, 2, 3, 4, 5), (11, 12, 13, 14, 15)

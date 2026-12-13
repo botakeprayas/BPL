@@ -1,6 +1,5 @@
 """Glue between the pure scoring engine and the database: load an innings, record a ball, undo, start the
 next innings, finish the match. Every state change is audit logged and carries a one-time request id."""
-from app.services.revisions import clean_revision
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -12,8 +11,17 @@ from app.models import Ball, Innings, Match, MatchPlayer, Player, RuleSet, Scori
 from app.services import audit, player_service, start_service
 from app.services.errors import ValidationError
 from app.services.match_status import ensure_transition
+from app.services.revisions import clean_revision
 from app.services.scoring_engine import (
-    BallEvent, Delivery, InningsInfo, InningsState, Rules, ScoringError, apply_ball, compute_state, match_result,
+    BallEvent,
+    Delivery,
+    InningsInfo,
+    InningsState,
+    Rules,
+    ScoringError,
+    apply_ball,
+    compute_state,
+    match_result,
 )
 
 # ----------------------------------------------------------------------------- what the screens offer
@@ -85,6 +93,7 @@ def load(db, match_id: int) -> Ctx:
     started = [i for i in db.scalars(select(Innings).where(Innings.match_id == m.id).order_by(Innings.innings_no))
                if i.opening_striker_id is not None]
     states: list = []
+    revisions = {}
     for idx, inn in enumerate(started):
         target = states[idx - 1].runs + 1 if inn.innings_no in (2, 4) and idx > 0 else None
         if inn.target_override is not None:  # a manual (DLS-free) revision wins

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ team.name }}{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center"><h1>{{ team.name }}</h1>
+<form class="fit" method="get" action="/stats/team/{{ team.id }}"><select name="season_id" onchange="this.form.submit()">
+{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if s.id == season.id }}>{{ s.name }}</option>{% endfor %}
+</select></form></div>
+<h2>Squad - {{ season.name }}</h2>
+<div class="card"><table><tr><th>Player</th><th>Jersey</th><th>Role</th></tr>
+{% for m in squad %}<tr><td><a href="/players/{{ m.player.id }}"><b>{{ m.player.full_name }}</b></a></td>
+<td>{{ m.jersey_no or '-' }}</td><td>{% if m.is_captain %}Captain{% elif m.is_vice_captain %}Vice-captain{% else %}Player{% endif %}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No active squad recorded.</td></tr>{% endfor %}</table></div>
+<h2>Results</h2>
+<div class="card scroll"><table><tr><th>Date</th><th>Opponent</th><th>Result</th></tr>
+{% for r in results %}<tr><td>{{ r.match.match_date if r.historical else r.match.scheduled_at }}</td><td>{{ r.opponent }}</td>
+<td>{% if r.historical %}{{ r.margin or 'Historical result' }}{% else %}{{ r.margin or r.status }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No match results.</td></tr>{% endfor %}</table></div>
+<h2>Head-to-head</h2>
+<div class="card"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th></tr>
+{% for r in head_to_head %}<tr><td><b>{{ r.name }}</b></td><td>{{ r.played }}</td><td>{{ r.won }}</td><td>{{ r.lost }}</td><td>{{ r.tied }}</td><td>{{ r.no_result }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No opponents yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

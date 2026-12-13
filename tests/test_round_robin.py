@@ -51,7 +51,7 @@ def test_odd_number_of_teams_rests_one_team_per_round():
 def test_sides_are_balanced_for_six_teams():
     ids = list(range(1, 7))
     matches = [m for r in round_robin_rounds(ids) for m in r]
-    as_a = Counter({t: 0 for t in ids})
+    as_a = Counter(dict.fromkeys(ids, 0))
     as_a.update(a for a, _ in matches)
     assert max(as_a.values()) - min(as_a.values()) <= 1  # nobody is always team A or always team B
 

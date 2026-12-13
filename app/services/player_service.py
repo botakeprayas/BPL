@@ -73,7 +73,7 @@ def clean_player(data: dict) -> dict:
 def find_duplicate_players(db, first_name, last_name, exclude_id=None):
     stmt = select(Player).where(
         func.lower(Player.first_name) == norm(first_name).lower(),
-        _LAST == norm(last_name).lower(),
+        norm(last_name).lower() == _LAST,
     )
     if exclude_id:
         stmt = stmt.where(Player.id != exclude_id)

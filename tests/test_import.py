@@ -8,7 +8,13 @@ from sqlalchemy import func, select
 from app import services
 from app.config import get_settings
 from app.models import (
-    ExternalRef, HistoricalMatchSummary, HistoricalPlayerStat, Player, Season, Team, TeamMembership,
+    ExternalRef,
+    HistoricalMatchSummary,
+    HistoricalPlayerStat,
+    Player,
+    Season,
+    Team,
+    TeamMembership,
 )
 from app.services import importing
 from app.services.importing.readers import read_table

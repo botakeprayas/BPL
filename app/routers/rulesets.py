@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import flash, redirect, require_admin
 from app.models import RuleSet
-from app.services import ValidationError, ruleset_service as rules
+from app.services import ValidationError
+from app.services import ruleset_service as rules
 from app.templating import templates
 
 router = APIRouter(prefix="/rulesets", dependencies=[Depends(require_admin)])
@@ -41,7 +42,7 @@ def index(request: Request, db: Session = Depends(get_db)):
 @router.get("/new")
 def new_form(request: Request, preset: str = "box_6_5"):
     p = rules.PRESETS.get(preset, rules.PRESETS["custom"])
-    values = {"name": "", **{f: "" for f in rules.RULE_FIELDS}}
+    values = {"name": "", **dict.fromkeys(rules.RULE_FIELDS, "")}
     values.update({k: ("" if v is None else v) for k, v in p["values"].items()})
     return _form(request, "/rulesets/new", "New rule set", values)
 

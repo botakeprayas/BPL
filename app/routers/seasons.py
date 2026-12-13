@@ -41,6 +41,15 @@ def set_status(season_id: int, request: Request, status: str = Form(""), db: Ses
     return redirect("/seasons")
 
 
+@router.post("/{season_id}/tie-breakers")
+def set_tie_breakers(season_id: int, request: Request,
+                     tie_breaker_order: str = Form("nrr,head_to_head,wins"),
+                     db: Session = Depends(get_db)):
+    _try(request, lambda: services.set_tie_breakers(db, season_id, tie_breaker_order),
+         "Tie-breaker order updated.")
+    return redirect(f"/seasons/{season_id}")
+
+
 @router.get("/{season_id}")
 def detail(season_id: int, request: Request, db: Session = Depends(get_db)):
     season = db.get(Season, season_id)

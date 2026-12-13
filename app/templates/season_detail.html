@@ -3,6 +3,20 @@
 <div class="row" style="align-items:center"><h1>{{ season.name }} <span class="tag">{{ season.status }}</span></h1>
 <div class="fit"><a class="btn sec" href="/seasons">Back</a></div></div>
 
+<div class="card row">
+<div class="fit"><a class="btn" href="/points?season_id={{ season.id }}">Points table</a></div>
+<div class="fit"><a class="btn sec" href="/leaderboards?season_id={{ season.id }}">Leaderboards</a></div>
+</div>
+
+<h2>Tie-breaker order</h2>
+<form class="card row" method="post" action="/seasons/{{ season.id }}/tie-breakers">
+<label>Order
+<input name="tie_breaker_order" value="{{ season.tie_breaker_order or 'nrr,head_to_head,wins' }}" maxlength="100"
+       placeholder="nrr,head_to_head,wins">
+</label>
+<div class="fit" style="margin-bottom:10px"><button>Save</button></div>
+</form>
+
 <h2>Assign player to a team</h2>
 <form class="card row" method="post" action="/seasons/{{ season.id }}/assign">
 <label>Player<select name="player_id" required>{% for p in unassigned %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></label>

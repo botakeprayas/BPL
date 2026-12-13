@@ -7,7 +7,11 @@ from dataclasses import dataclass, field
 
 from app.services import audit
 from app.services.importing import (
-    matches_import, memberships_import, players_import, stats_import, teams_import,
+    matches_import,
+    memberships_import,
+    players_import,
+    stats_import,
+    teams_import,
 )
 from app.services.importing.base import ImportContext, ReadError, RowResult
 from app.services.importing.readers import read_table
@@ -102,7 +106,7 @@ def commit_plan(db, kind: str, filename: str, data: bytes, default_season: str =
             "linked": c["link"], "skipped": c["skipped"],
         }, audit_user(ctx))
         db.commit()
-    except Exception as e:  # noqa: BLE001 - any failure must roll everything back
+    except Exception as e:
         db.rollback()
         raise ImportFailed(f"Nothing was saved because the database rejected the data: {e}") from e
     return plan

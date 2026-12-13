@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app import services
 from app.config import get_settings
 from app.main import app
-from app.models import AuditLog, Ball, Innings, Match, MatchPlayer, Player, ScorerLock, ScoringRequest
+from app.models import AuditLog, Ball, Innings, Match, MatchPlayer, ScorerLock, ScoringRequest
 from app.services import match_service, scorer_lock, scoring_service, start_service
 from app.services import ruleset_service as rules
 from app.services.scoring_engine import Rules, ScoringError

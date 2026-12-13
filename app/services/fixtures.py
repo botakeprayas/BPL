@@ -36,7 +36,7 @@ def round_robin_rounds(team_ids: list[int], legs: int = 1) -> list[list[tuple[in
         rest = rest[-1:] + rest[:-1]
     # Give "team A" (batting/home side label) to whichever team has had it less often so far,
     # so no team is always team A or always team B.
-    as_a: dict[int, int] = {t: 0 for t in ids}
+    as_a: dict[int, int] = dict.fromkeys(ids, 0)
     for pairs in first_leg:
         for i, (a, b) in enumerate(pairs):
             if as_a[b] < as_a[a]:

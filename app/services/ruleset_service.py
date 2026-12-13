@@ -18,6 +18,11 @@ NUMBER_FIELDS = [
     ("points_win", "Points for a win", ""),
     ("points_tie", "Points for a tie", ""),
     ("points_noresult", "Points for no result", ""),
+    ("mvp_run_points", "MVP points per run", ""),
+    ("mvp_wicket_points", "MVP points per wicket", ""),
+    ("mvp_four_points", "MVP points per four", ""),
+    ("mvp_six_points", "MVP points per six", ""),
+    ("mvp_pom_points", "MVP bonus for Player of the Match", ""),
 ]
 BOOL_FIELDS = [
     ("free_hit_on_noball", "Free hit after a no-ball", "The next legal ball cannot get the batter out (except run out)."),
@@ -31,6 +36,8 @@ _COMMON = {
     "wide_runs": 1, "noball_runs": 1, "free_hit_on_noball": True, "wide_rebowl": True,
     "last_man_batting_allowed": False, "super_over_enabled": False, "powerplay_overs": 0,
     "points_win": 2, "points_tie": 1, "points_noresult": 1, "max_overs_per_bowler": 2,
+    "mvp_run_points": 1, "mvp_wicket_points": 20, "mvp_four_points": 5,
+    "mvp_six_points": 10, "mvp_pom_points": 25,
 }
 PRESETS = {
     "box_6_5": {"label": "Box cricket: 6 overs, 5 players",
@@ -77,13 +84,24 @@ def clean_ruleset(data: dict) -> dict:
     out["points_win"] = _int(data.get("points_win"), "Points for a win", 0, 10)
     out["points_tie"] = _int(data.get("points_tie"), "Points for a tie", 0, 10)
     out["points_noresult"] = _int(data.get("points_noresult"), "Points for no result", 0, 10)
+    mvp_defaults = {
+        "mvp_run_points": 1,
+        "mvp_wicket_points": 20,
+        "mvp_four_points": 5,
+        "mvp_six_points": 10,
+        "mvp_pom_points": 25,
+    }
+    for field, label, _ in NUMBER_FIELDS:
+        if field.startswith("mvp_"):
+            value = data.get(field)
+            out[field] = mvp_defaults[field] if value in (None, "") else _int(value, label, 0, 100)
     for f, _, _ in BOOL_FIELDS:
         raw = data.get(f)
         out[f] = raw is True or str(raw or "").strip().lower() in ("1", "true", "on", "yes")
-    if out["max_overs_per_bowler"] and out["max_overs_per_bowler"] * players < overs:
+    if players == 2 and out["max_overs_per_bowler"] and out["max_overs_per_bowler"] * players < overs:
         raise ValidationError(
             f"{players} players bowling at most {out['max_overs_per_bowler']} over(s) each cannot cover "
-            f"{overs} overs. Raise the bowler limit or the number of players."
+            f"{overs} overs. Raise the bowler limit or add a player."
         )
     return out
 

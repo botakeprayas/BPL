@@ -5,10 +5,9 @@ from app import services
 from app.db import get_db
 from app.deps import flash, parse_date, redirect, require_admin
 from app.models import Player
-from app.services import DuplicateWarning, ValidationError
+from app.services import DuplicateWarning, ValidationError, career_stats
 from app.templating import templates
 from app.uploads import save_image
-from app.services import career_stats
 
 router = APIRouter(prefix="/players", dependencies=[Depends(require_admin)])
 
@@ -52,8 +51,7 @@ def index(request: Request, q: str = "", role: str = "", status: str = "active",
 
 @router.get("/new")
 def new_form(request: Request):
-    blank = {k: "" for k in ("first_name", "last_name", "date_of_birth", "age", "phone",
-                             "batting_style", "bowling_style", "role")}
+    blank = dict.fromkeys(("first_name", "last_name", "date_of_birth", "age", "phone", "batting_style", "bowling_style", "role"), "")
     return _form(request, "/players/new", "Add player", blank)
 
 

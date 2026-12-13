@@ -14,8 +14,15 @@ for name, path in (("app", ROOT / "app"), ("app.services", ROOT / "app" / "servi
     sys.modules.setdefault(name, types.ModuleType(name)).__path__ = [str(path)]
 
 from app.services.scoring_engine import (  # noqa: E402
-    Delivery, InningsInfo, Rules, ScoringError, apply_ball, compute_state, match_result,
-    scorecard_text, undo_last_ball,
+    Delivery,
+    InningsInfo,
+    Rules,
+    ScoringError,
+    apply_ball,
+    compute_state,
+    match_result,
+    scorecard_text,
+    undo_last_ball,
 )
 
 

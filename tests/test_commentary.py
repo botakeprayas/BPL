@@ -1,7 +1,7 @@
 """Commentary and chart numbers derived from ball events (pure logic, no database)."""
 from app.services.commentary import build_commentary, chart_data, newest_first
 from app.services.scoring_engine import Delivery
-from tests.test_scoring_engine import D, dots, info, over, play, rules, start
+from tests.test_scoring_engine import D, info, over, play, rules, start
 
 
 def lines(state, team="Thunder"):
