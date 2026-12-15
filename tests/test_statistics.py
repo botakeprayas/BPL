@@ -33,6 +33,14 @@ def test_nrr_hand_calculated_example():
     assert statistics.calculate_nrr(80, 60, 100, 60) == -2.0
 
 
+def test_statistics_pages_explain_when_no_seasons_exist(client):
+    for path in ("/points", "/leaderboards"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "No seasons yet" in response.text
+        assert 'href="/seasons"' in response.text
+
+
 def test_points_table_uses_match_results_and_configured_points(session):
     season, team_a, team_b, team_c, rules = _world(session)
     rules.points_win, rules.points_tie, rules.points_noresult = 3, 2, 1

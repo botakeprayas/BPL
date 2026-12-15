@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}Leaderboards{% endblock %}
 {% block content %}
 <div class="row" style="align-items:center"><h1>Leaderboards</h1>
+{% if season %}
 <form class="fit row" method="get" action="/leaderboards">
 <select name="season_id" onchange="this.form.submit()">{% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if s.id == season.id }}>{{ s.name }}</option>{% endfor %}</select>
 <label>Min balls<input name="min_balls" type="number" min="0" value="{{ min_balls }}" style="width:90px"></label>
@@ -21,4 +22,12 @@
 <div class="card fit"><h2>Best economy (min {{ min_overs }} overs)</h2><ol>{% for x in economy %}<li><b>{{ x.player.full_name }}</b> - {{ x.stats.economy }}</li>{% endfor %}</ol></div>
 <div class="card fit"><h2>Best bowling figures</h2><ol>{% for x in figures %}<li><b>{{ x.player.full_name }}</b> - {{ x.wickets }}/{{ x.runs }} ({{ x.overs }})</li>{% endfor %}</ol></div>
 </div>
+{% else %}
+</div>
+<div class="card">
+<h2>No seasons yet</h2>
+<p>Create a season before viewing player leaderboards.</p>
+<a class="btn" href="/seasons">Create or manage seasons</a>
+</div>
+{% endif %}
 {% endblock %}

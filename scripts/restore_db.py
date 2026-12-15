@@ -51,7 +51,7 @@ def main() -> None:
         parser.error("This DATABASE_URL is not PostgreSQL.")
     if not args.postgresql.exists():
         parser.error("PostgreSQL backup file not found.")
-    dsn = settings.database_url.replace("postgresql+psycopg://", "postgresql://")
+    dsn = url.set(drivername="postgresql").render_as_string(hide_password=False)
     subprocess.run(
         ["pg_restore", "--clean", "--if-exists", "--dbname", dsn, str(args.postgresql)],
         check=True,

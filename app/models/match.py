@@ -36,7 +36,7 @@ class Match(Base):
     team_b_id: Mapped[int] = mapped_column(ForeignKey("teams.id", ondelete="RESTRICT"))
     ruleset_id: Mapped[int] = mapped_column(ForeignKey("rule_sets.id", ondelete="RESTRICT"))
     venue: Mapped[str | None] = mapped_column(String(200))
-    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=False))
     stage: Mapped[str] = mapped_column(String(20), default=MatchStage.LEAGUE.value)
     status: Mapped[str] = mapped_column(String(20), default=MatchStatus.SCHEDULED.value)
     toss_winner_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id", ondelete="RESTRICT"))

@@ -5,9 +5,8 @@ Revises: c7e1d2f3a4b5
 """
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "e8f9a0b1c2d3"
 down_revision: Union[str, None] = "c7e1d2f3a4b5"
@@ -20,10 +19,10 @@ def upgrade() -> None:
         batch_op.add_column(sa.Column(
             "is_locked",
             sa.Boolean(),
-            server_default=sa.text("0"),
+            server_default=sa.false(),
             nullable=False,
         ))
-    op.execute("UPDATE matches SET is_locked = 1 WHERE status = 'completed'")
+    op.execute("UPDATE matches SET is_locked = true WHERE status = 'completed'")
 
 
 def downgrade() -> None:

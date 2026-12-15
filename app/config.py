@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Self
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent  # the app/ folder
@@ -12,10 +12,23 @@ DEFAULT_ADMIN_PIN = "1234"
 DEFAULT_SECRET_KEY = "change-this-in-production"
 
 
+def normalize_database_url(url: str) -> str:
+    """Use the psycopg 3 SQLAlchemy dialect for PostgreSQL URLs."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 class Settings(BaseSettings):
     """App settings. Values come from environment variables or a .env file."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
 
     app_name: str = "BPL Box Cricket Scoring System"
     environment: str = "dev"
@@ -46,6 +59,11 @@ class Settings(BaseSettings):
     image_font_bold_path: str = ""
 
     import_dir: str = "var/imports"  # temp copies of uploaded import files (deleted after 24h)
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        return normalize_database_url(value)
 
     @model_validator(mode="after")
     def _no_default_secrets_outside_dev(self) -> Self:

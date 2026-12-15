@@ -24,6 +24,7 @@ services:
       ADMIN_PIN: ${ADMIN_PIN:-1234}
       SCORER_PIN: ${SCORER_PIN:-}
       VIEWER_PIN: ${VIEWER_PIN:-}
+      # Use the psycopg 3 SQLAlchemy driver for the Compose PostgreSQL service.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bpl}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-bpl}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
       CSRF_ENABLED: ${CSRF_ENABLED:-true}
@@ -44,6 +45,7 @@ services:
       ENVIRONMENT: dev
       SECRET_KEY: ${SECRET_KEY:-change-this-in-production}
       ADMIN_PIN: ${ADMIN_PIN:-1234}
+      # Keep scheduled backups on the same psycopg 3 PostgreSQL service.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bpl}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-bpl}
       BACKUP_DIR: /app/var/backups
     volumes:

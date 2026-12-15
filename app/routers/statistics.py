@@ -22,7 +22,13 @@ def _selected_season(db: Session, season_id: int | None):
 def points_page(request: Request, season_id: int | None = None, db: Session = Depends(get_db)):
     season = _selected_season(db, season_id)
     if not season:
-        raise HTTPException(status_code=404, detail="No season found")
+        if season_id is not None:
+            raise HTTPException(status_code=404, detail="Season not found")
+        return templates.TemplateResponse(request, "points.html", {
+            "seasons": [],
+            "season": None,
+            "page_title": "Points table",
+        })
     data = statistics.points_table(db, season.id)
     return templates.TemplateResponse(request, "points.html", {
         "seasons": db.scalars(select(Season).order_by(Season.year.desc())).all(),
@@ -36,7 +42,15 @@ def leaderboards_page(request: Request, season_id: int | None = None, min_balls:
                       min_overs: float = 1.0, db: Session = Depends(get_db)):
     season = _selected_season(db, season_id)
     if not season:
-        raise HTTPException(status_code=404, detail="No season found")
+        if season_id is not None:
+            raise HTTPException(status_code=404, detail="Season not found")
+        return templates.TemplateResponse(request, "leaderboards.html", {
+            "seasons": [],
+            "season": None,
+            "page_title": "Leaderboards",
+            "min_balls": max(0, min_balls),
+            "min_overs": max(0.0, min_overs),
+        })
     min_balls = max(0, min_balls)
     min_overs = max(0.0, min_overs)
     data = statistics.leaderboards(db, season.id, min_balls=min_balls, min_overs=min_overs)

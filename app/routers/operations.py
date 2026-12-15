@@ -72,7 +72,7 @@ def download_backup():
         media = "application/vnd.sqlite3"
     elif url.get_backend_name().startswith("postgres"):
         try:
-            dsn = settings.database_url.replace("postgresql+psycopg://", "postgresql://")
+            dsn = url.set(drivername="postgresql").render_as_string(hide_password=False)
             content = subprocess.check_output(["pg_dump", "--format=custom", dsn])
         except (FileNotFoundError, subprocess.CalledProcessError) as exc:
             raise HTTPException(status_code=501, detail="PostgreSQL pg_dump is unavailable.") from exc

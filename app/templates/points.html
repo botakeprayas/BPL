@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}Points table{% endblock %}
 {% block content %}
 <div class="row" style="align-items:center"><h1>Points table</h1>
+{% if season %}
 <form class="fit" method="get" action="/points"><select name="season_id" onchange="this.form.submit()">
 {% for s in seasons %}<option value="{{ s.id }}" {{ 'selected' if s.id == season.id }}>{{ s.name }}</option>{% endfor %}
 </select></form></div>
@@ -13,4 +14,12 @@
 {% else %}<tr><td colspan="9" class="muted">No completed matches yet.</td></tr>{% endfor %}
 </table></div>
 <p class="muted small">Tie-breakers: {{ tie_breakers|join(' -> ') }}. NRR uses actual legal overs; all-out innings count as the full allotted overs.</p>
+{% else %}
+</div>
+<div class="card">
+<h2>No seasons yet</h2>
+<p>Create a season before viewing its points table.</p>
+<a class="btn" href="/seasons">Create or manage seasons</a>
+</div>
+{% endif %}
 {% endblock %}

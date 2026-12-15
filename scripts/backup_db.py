@@ -36,7 +36,7 @@ def backup_once(backup_dir: Path) -> Path:
 
     if url.get_backend_name().startswith("postgres"):
         target = backup_dir / f"bpl-{stamp}.dump"
-        dsn = settings.database_url.replace("postgresql+psycopg://", "postgresql://")
+        dsn = url.set(drivername="postgresql").render_as_string(hide_password=False)
         with target.open("wb") as output:
             subprocess.run(
                 ["pg_dump", "--format=custom", dsn],

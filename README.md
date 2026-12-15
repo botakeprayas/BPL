@@ -22,8 +22,9 @@ events, so the innings can be replayed and the last delivery can be undone.
 - Python 3.10 or newer
 - Dependencies listed in `requirements.txt`
 
-SQLite is used by default. A PostgreSQL URL can be configured, but its database driver must also be
-installed.
+PostgreSQL with psycopg 3 is the configured database example. SQLite remains supported for local
+development and tests. `postgres://` and `postgresql://` connection URLs are automatically
+normalized to the psycopg dialect.
 
 ## Setup
 
@@ -52,6 +53,16 @@ Apply the migrations included with the project:
 alembic upgrade head
 ```
 
+To use PostgreSQL, create an empty database, set its URL in `.env`, then apply the migrations.
+For example:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://bpl_user:URL_ENCODED_PASSWORD@localhost:5432/bpl
+```
+
+If a hosted provider gives you a `postgres://` or `postgresql://` URL, you can use it directly.
+URL-encode special characters in passwords. Keep `.env` private.
+
 The app does not create tables at startup. When changing models, generate and review a new migration
 before applying it:
 
@@ -76,6 +87,17 @@ Run the test suite from the project root:
 ```powershell
 pytest
 ```
+
+To run the same suite against PostgreSQL, create a **dedicated disposable** database whose name
+contains `test` (the test fixture drops and recreates its tables), then run:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://bpl_user:URL_ENCODED_PASSWORD@localhost:5432/bpl_test"
+pytest
+Remove-Item Env:TEST_DATABASE_URL
+```
+
+Leave `TEST_DATABASE_URL` unset to run the tests using isolated SQLite databases.
 
 ## Import historical records
 
