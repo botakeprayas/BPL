@@ -22,9 +22,9 @@ events, so the innings can be replayed and the last delivery can be undone.
 - Python 3.10 or newer
 - Dependencies listed in `requirements.txt`
 
-PostgreSQL with psycopg 3 is the configured database example. SQLite remains supported for local
-development and tests. `postgres://` and `postgresql://` connection URLs are automatically
-normalized to the psycopg dialect.
+SQLite is the default database for local development and tests. PostgreSQL with psycopg 3 is
+available as an option; standard `postgres://` and `postgresql://` URLs are normalized to the
+psycopg 3 SQLAlchemy driver.
 
 ## Setup
 
@@ -53,14 +53,20 @@ Apply the migrations included with the project:
 alembic upgrade head
 ```
 
-To use PostgreSQL, create an empty database, set its URL in `.env`, then apply the migrations.
-For example:
+SQLite requires no separate database installation. To use local PostgreSQL instead, create an
+empty database, set its URL in `.env`, then apply the migrations:
 
 ```dotenv
-DATABASE_URL=postgresql+psycopg://bpl_user:URL_ENCODED_PASSWORD@localhost:5432/bpl
+DATABASE_URL=postgresql://postgres:YOUR_LOCAL_POSTGRES_PASSWORD@localhost:5432/bpl_cricket
 ```
 
-If a hosted provider gives you a `postgres://` or `postgresql://` URL, you can use it directly.
+Create the PostgreSQL database once from PowerShell (with PostgreSQL command-line tools installed):
+
+```powershell
+createdb -U postgres bpl_cricket
+python -m alembic upgrade head
+```
+
 URL-encode special characters in passwords. Keep `.env` private.
 
 The app does not create tables at startup. When changing models, generate and review a new migration
@@ -92,7 +98,7 @@ To run the same suite against PostgreSQL, create a **dedicated disposable** data
 contains `test` (the test fixture drops and recreates its tables), then run:
 
 ```powershell
-$env:TEST_DATABASE_URL = "postgresql+psycopg://bpl_user:URL_ENCODED_PASSWORD@localhost:5432/bpl_test"
+$env:TEST_DATABASE_URL = "postgresql://postgres:URL_ENCODED_PASSWORD@localhost:5432/bpl_test"
 pytest
 Remove-Item Env:TEST_DATABASE_URL
 ```
